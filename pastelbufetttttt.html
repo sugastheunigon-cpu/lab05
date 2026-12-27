@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pastel Buffet — ระบบจัดการบุฟเฟ่ต์ (v15 Full Edition (v15))</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f1f8fd; --bg-card: #ffffff; --bg-soft: #e6f3fc; --bg-hover: #f5faff;
+      --primary: #5b9bd5; --primary-dark: #3673b0; --primary-light: #d7ecfa;
+      --text-main: #223344; --text-muted: #687f94; --border: #d7e7f5;
+      --ok-bg: #e7f6ee; --ok-text: #1f7a49; --warn-bg: #fff6e1; --warn-text: #9c6b14;
+      --err-bg: #fdecec; --err-text: #b73b3b; --radius: 16px; --radius-sm: 10px;
+      --shadow: 0 8px 24px rgba(84, 148, 209, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Prompt', sans-serif; }
+    body { background: var(--bg-page); color: var(--text-main); min-height: 100vh; }
+    header { background: var(--bg-card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+    .header-inner { max-width: 1180px; margin: auto; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-badge { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, #91c9f7, #5b9bd5); color: #fff; font-weight: 700; font-size: 18px; display: grid; place-items: center; }
+    .brand h1 { font-size: 17px; font-weight: 600; color: var(--primary-dark); }
+    .brand p { font-size: 12px; color: var(--text-muted); }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .nav-btn { border: none; background: transparent; color: var(--text-muted); padding: 8px 15px; border-radius: 999px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+    .nav-btn:hover { background: var(--bg-soft); color: var(--primary-dark); }
+    .nav-btn.active { background: var(--primary); color: #fff; }
+    .nav-btn.sos-tab.active { background: #d9534f; color: #fff; }
+    .nav-btn.admin-tab { border: 1px solid var(--border); }
+
+    main { max-width: 1180px; margin: 22px auto 56px; padding: 0 20px; }
+    .page { display: none; }
+    .page.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    #toast { margin-bottom: 14px; padding: 10px 15px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; display: none; }
+    #toast.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
+    #toast.err { display: block; background: var(--err-bg); color: var(--err-text); }
+
+    .policy-strip { background: #fff9ec; border: 1px solid #f2dfb3; color: #7a5410; border-radius: var(--radius-sm); padding: 10px 15px; font-size: 13px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .layout-2 { display: grid; grid-template-columns: 410px 1fr; gap: 18px; align-items: start; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 960px) { .layout-2, .stats { grid-template-columns: 1fr; } }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 18px; }
+    .card h2 { font-size: 15.5px; font-weight: 600; color: var(--primary-dark); margin-bottom: 12px; }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .card-head h2 { margin-bottom: 0; }
+    .stat { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; }
+    .stat span { font-size: 12.5px; color: var(--text-muted); display: block; }
+    .stat strong { font-size: 23px; color: var(--primary-dark); }
+
+    .field { margin-bottom: 11px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { font-size: 12.5px; font-weight: 500; color: var(--text-main); margin-bottom: 4px; display: block; }
+    input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fafdff; font-size: 14px; color: var(--text-main); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
+    input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg-soft); padding: 4px; border-radius: var(--radius-sm); margin-bottom: 12px; }
+    .mode-btn { border: none; background: transparent; color: var(--text-muted); padding: 8px; border-radius: 8px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+    .mode-btn.active { background: #fff; color: var(--primary-dark); box-shadow: 0 2px 8px rgba(84,148,209,0.14); }
+
+    .pkg-cards { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 10px; }
+    .pkg-card { border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 13px; background: #fafdff; cursor: pointer; }
+    .pkg-card.selected { border-color: var(--primary); background: var(--bg-soft); }
+    .pkg-card-top { display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: var(--primary-dark); font-size: 14px; }
+    .pkg-card-sub { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+    .member-box { background: #f6fbff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 12px; }
+    .member-toggle { display: flex; gap: 12px; font-size: 13px; margin-bottom: 9px; flex-wrap: wrap; }
+    .member-toggle label { display: inline-flex; align-items: center; gap: 5px; margin: 0; cursor: pointer; }
+    .tier-info-box { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-top: 8px; font-size: 12px; line-height: 1.55; }
+
+    .price-breakdown { background: var(--bg-soft); border-radius: var(--radius-sm); padding: 12px 14px; margin-top: 8px; font-size: 13px; }
+    .pb-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .pb-discount { color: var(--ok-text); font-weight: 500; }
+    .pb-total { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--primary-light); padding-top: 8px; margin-top: 6px; font-size: 16px; font-weight: 700; color: var(--primary-dark); }
+
+    .my-timer-card { background: linear-gradient(135deg, #eef7ff, #f9fcff); border: 1.5px solid var(--primary-light); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .my-timer-card.warn { border-color: #e6b84c; background: #fffdf5; }
+    .my-timer-card.grace { border-color: #d9822b; background: #fff7ee; }
+    .my-timer-card.overtime { border-color: #dc5b5b; background: #fff3f3; }
+    .my-timer-clock { font-size: 28px; font-weight: 700; color: var(--primary-dark); margin: 4px 0; }
+
+    .timer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .timer-card { background: #fff; border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 12.5px; }
+    .timer-card.warn { border-color: #e6b84c; background: #fffdf5; }
+    .timer-card.grace { border-color: #d9822b; background: #fff7ee; }
+    .timer-card.overtime { border-color: #dc5b5b; background: #fff3f3; }
+    .timer-top { display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: var(--primary-dark); font-size: 14px; }
+    .timer-clock { font-size: 18px; font-weight: 700; margin: 4px 0; }
+    .timer-meta { color: var(--text-muted); font-size: 11.5px; line-height: 1.45; }
+
+    .admin-select-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 16px; }
+    .admin-strip-label { font-size: 13px; font-weight: 600; color: var(--primary-dark); margin-right: 4px; }
+    .admin-tab-chk { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 6px 13px; font-size: 13px; cursor: pointer; }
+    .admin-tab-chk.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); font-weight: 500; }
+    .admin-panel { display: none; }
+    .admin-panel.active { display: block; }
+
+    .admin-summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 8px; }
+    .summary-table-card { border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 15px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+    .summary-card-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 6px; }
+    .summary-menu-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; }
+    .summary-menu-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid #f0f5fa; }
+    .summary-qty-pill { background: #e8f4fd; color: #165e96; font-weight: 600; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; }
+
+    .active-banner { background: linear-gradient(135deg, #eaf4fc, #f5faff); border: 1px solid var(--primary-light); border-radius: var(--radius-sm); padding: 12px 15px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+    .menu-checklist { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .menu-check-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 13px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fafdff; cursor: pointer; }
+    .menu-check-item.checked { border-color: var(--primary); background: var(--bg-soft); }
+    .menu-left { display: flex; align-items: center; gap: 9px; }
+    .menu-title { font-size: 13.5px; font-weight: 500; }
+    .menu-sub { font-size: 12px; color: var(--text-muted); }
+    .qty-box { width: 64px !important; padding: 5px 7px !important; text-align: center; font-size: 13px !important; background: #fff !important; }
+    .summary-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: var(--bg-soft); border-radius: var(--radius-sm); padding: 12px 15px; margin-top: 8px; }
+
+    .btn { border: none; border-radius: var(--radius-sm); padding: 9px 16px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .btn-soft { background: var(--bg-soft); color: var(--primary-dark); }
+    .btn-del { background: var(--err-bg); color: var(--err-text); }
+    .btn-danger { background: #d9534f; color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 11px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: var(--bg-soft); color: var(--primary-dark); font-weight: 600; }
+    tr:hover td { background: var(--bg-hover); }
+    tr.row-done td { opacity: 0.72; }
+
+    .badge { padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 500; display: inline-block; }
+    .b-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .b-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .b-err { background: var(--err-bg); color: var(--err-text); }
+    .muted { text-align: center; color: var(--text-muted); padding: 18px !important; }
+
+    .live-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: 11px; background: var(--ok-bg); color: var(--ok-text); font-weight: 500; margin-left: 6px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok-text); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .toolbar-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .toolbar-row input, .toolbar-row select { width: auto; min-width: 145px; padding: 6px 10px; font-size: 13px; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(20, 40, 60, 0.45); display: none; align-items: center; justify-content: center; z-index: 120; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); max-width: 480px; width: 100%; padding: 20px 22px; box-shadow: 0 20px 50px rgba(34,51,68,0.22); max-height: 92vh; overflow-y: auto; }
+    .modal-box h3 { font-size: 17px; color: var(--primary-dark); margin-bottom: 12px; }
+    .receipt-line { display: flex; justify-content: space-between; font-size: 13.5px; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+    .receipt-total { display: flex; justify-content: space-between; font-size: 17px; font-weight: 700; color: var(--primary-dark); padding-top: 10px; }
+
+    .admin-gate-banner { background: #eef6fd; border: 1px solid var(--primary-light); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+    .qr-box-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px; border: 1px dashed var(--border); border-radius: var(--radius-sm); background: #fafdff; margin-top: 12px; }
+    .qr-canvas-holder { padding: 10px; background: #fff; border-radius: 10px; border: 1px solid var(--border); }
+    .qr-url-preview { font-size: 11.5px; color: var(--text-muted); word-break: break-all; text-align: center; max-width: 100%; }
+    .qr-table-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
+    .qr-table-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
+    @media print {
+      header, nav, #toast, .btn-row, .toolbar-row, .admin-select-strip, .admin-gate-banner, .policy-strip, .timer-grid, #checkoutControls { display: none !important; }
+      body { background: #fff; }
+      .modal-backdrop { position: static; background: none; padding: 0; }
+      .modal-box { box-shadow: none; border: none; max-width: 100%; }
+    }
+
+    .tier-banner-static { pointer-events: none; user-select: none; -webkit-user-select: none; }
+    .tier-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; margin-top: 10px; pointer-events: none; user-select: none; }
+    .tier-card { background: #fff; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.45; pointer-events: none; user-select: none; }
+    .tier-card-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: var(--primary-dark); font-size: 13px; margin-bottom: 4px; }
+    .tier-card-fee { font-size: 12px; color: var(--ok-text); font-weight: 600; }
+    .pkg-perks { font-size: 11.5px; color: var(--primary-dark); margin-top: 4px; background: rgba(91,155,213,0.08); padding: 4px 8px; border-radius: 6px; }
+  
+    .auth-panel { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 11px; margin-top: 8px; }
+    .auth-status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 500; }
+    .auth-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .auth-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .pw-meter { height: 6px; border-radius: 999px; background: #e3eff9; overflow: hidden; margin-top: 5px; }
+    .pw-meter > div { height: 100%; width: 0%; transition: width 0.2s, background 0.2s; }
+    .otp-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+    .link-btn { border: none; background: transparent; color: var(--primary-dark); font-size: 12px; font-weight: 500; text-decoration: underline; cursor: pointer; padding: 0; }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">B</div>
+        <div>
+          <h1>Pastel Buffet</h1>
+          <p>เปิด-ปิด 13:00–23:00 • แยกรอบรายโต๊ะ (Session-Scoped) • SOS <span class="live-pill"><span class="live-dot"></span>Realtime</span></p>
+        </div>
+      </div>
+      <nav>
+        <button id="nav-customer-book" class="nav-btn active" onclick="openPage('customer-book')">1. จองคิว / เปิดโต๊ะ</button>
+        <button id="nav-customer-order" class="nav-btn" onclick="openPage('customer-order')">2. สั่งอาหาร</button>
+        <button id="nav-sos" class="nav-btn sos-tab" onclick="openPage('sos')">3. SOS เรียกพนักงาน <span id="sosBadgeCount"></span></button>
+        <button id="nav-admin" class="nav-btn admin-tab" onclick="requestAdminAccess()">4. แอดมิน 🔒</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="toast"></div>
+
+    <!-- โซนลูกค้า 1 -->
+    <section id="customer-book" class="page active">
+      <div class="policy-strip">
+        <div><strong>กติการ้าน:</strong> เปิด-ปิด 13:00–23:00 น. (รับออเดอร์สุดท้าย 21:30 น.) • แยกรอบการเข้าทานทุกครั้ง ไม่ปนข้อมูลเก่า</div>
+        <button class="btn btn-soft btn-sm" onclick="openPage('sos')">มีปัญหาโต๊ะ? กด SOS</button>
+      </div>
+      <div class="layout-2">
+        <div class="card">
+          <h2>จองคิว / เปิดโต๊ะ</h2>
+          <div class="mode-switch">
+            <button type="button" id="modeNow" class="mode-btn active" onclick="setBookingMode('ทานเลย')">ทานเลย</button>
+            <button type="button" id="modeReserve" class="mode-btn" onclick="setBookingMode('จองคิวล่วงหน้า')">จองคิวล่วงหน้า</button>
+          </div>
+          <div id="reserveTimeField" class="field" style="display:none;"><label>วัน-เวลาที่จองคิวล่วงหน้า</label><input type="datetime-local" id="s_reserved_time"></div>
+          <div class="field"><label>เลือกโต๊ะว่าง</label><select id="s_table" onchange="onTablePick()"></select></div>
+          <div class="member-box">
+            <div class="member-toggle">
+              <label><input type="radio" name="custMode" value="existing" checked onchange="toggleCustMode()"> สมาชิกเดิม</label>
+              <label><input type="radio" name="custMode" value="new" onchange="toggleCustMode()"> สมัครสมาชิกใหม่</label>
+              <label><input type="radio" name="custMode" value="guest" onchange="toggleCustMode()"> ทั่วไป</label>
+            </div>
+
+            <div id="custExistingBox">
+              <input type="text" id="s_customer_identifier" placeholder="เบอร์โทร 10 หลัก / อีเมล / รหัสสมาชิก (เช่น 08xxxxxxxx)" autocomplete="username" onkeydown="if(event.key==='Enter'){event.preventDefault();loginExistingMember();}">
+              <input type="hidden" id="s_customer" value="">
+              <div class="auth-panel" id="existingAuthPanel">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                  <span style="font-size:12.5px;font-weight:600;color:var(--primary-dark);">ยืนยันตัวตนสมาชิกเดิม</span>
+                  <span id="memberAuthBadge" class="auth-status-pill auth-warn">ยังไม่ได้เข้าสู่ระบบ</span>
+                </div>
+                <div class="field" style="margin-bottom:6px;">
+                  <input type="password" id="login_password" placeholder="รหัสผ่าน (อย่างน้อย 8 ตัวอักษร + พิมพ์ใหญ่/เล็ก/ตัวเลข/อักขระพิเศษ)">
+                </div>
+                <div class="btn-row" style="margin-bottom:4px;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="loginExistingMember()">เข้าสู่ระบบ</button>
+                  <button type="button" class="btn btn-soft btn-sm" id="btnLogoutMember" style="display:none;" onclick="logoutExistingMember()">ออกจากระบบ</button>
+                  <button type="button" class="link-btn" style="margin-left:auto;" onclick="openForgotPasswordModal()">ลืมรหัสผ่าน / ยืนยัน OTP 6 หลัก</button>
+                </div>
+              </div>
+              <div class="tier-info-box" id="existingTierInfo" style="display:none;"></div>
+            </div>
+
+            <div id="custNewBox" style="display:none;">
+              <div class="field"><label>ชื่อ-สกุล *</label><input id="new_c_name" placeholder="ชื่อ-สกุล ผู้จอง / สมัครสมาชิก" required></div>
+              <div class="row-2">
+                <div class="field"><label>เบอร์โทรศัพท์ (10 หลัก) *</label><input id="new_c_phone" placeholder="08xxxxxxxx" maxlength="10" required></div>
+                <div class="field"><label>อีเมล *</label><input type="email" id="new_c_email" placeholder="name@example.com" required></div>
+              </div>
+              <div class="row-2">
+                <div class="field"><label>ระดับสมาชิก *</label><select id="new_c_level" onchange="renderNewTierInfo()"></select></div>
+                <div class="field"><label>วันเกิด *</label><input type="date" id="new_c_birthdate" required></div>
+              </div>
+              <div class="field">
+                <label>ตั้งรหัสผ่านที่ยาก (≥ 8 ตัวอักษร) *</label>
+                <input type="password" id="new_c_password" placeholder="พิมพ์ใหญ่, พิมพ์เล็ก, ตัวเลข และอักขระพิเศษ" oninput="renderPasswordStrength('new_c_password','newPwMeter','newPwHint');renderPriceBreakdown()">
+                <div class="pw-meter"><div id="newPwMeter"></div></div>
+                <div id="newPwHint" style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">ต้องมี ≥ 8 ตัวอักษร, ตัวพิมพ์ใหญ่ (A-Z), ตัวพิมพ์เล็ก (a-z), ตัวเลข (0-9) และอักขระพิเศษ</div>
+              </div>
+              <div class="field">
+                <label>ยืนยันรหัสผ่านอีกครั้ง *</label>
+                <input type="password" id="new_c_password_confirm" placeholder="กรอกรหัสผ่านให้ตรงกัน" oninput="renderPriceBreakdown()">
+              </div>
+              <div class="tier-info-box" id="newTierInfo"></div>
+            </div>
+          </div>
+          <div class="field"><label>เลือกแพ็กเกจบุฟเฟ่ต์</label><div id="pkgCards" class="pkg-cards"></div><input type="hidden" id="s_pkg"></div>
+          <div class="row-2">
+            <div class="field"><label>จำนวนผู้ใหญ่</label><input type="number" id="s_adult" min="0" value="2" oninput="renderPriceBreakdown()"></div>
+            <div class="field"><label>จำนวนเด็ก (≤เกณฑ์ส่วนสูง)</label><input type="number" id="s_child" min="0" value="0" oninput="renderPriceBreakdown()"></div>
+          </div>
+          <div class="price-breakdown">
+            <div class="pb-row"><span>ค่าบุฟเฟ่ต์</span><span id="pbBuffet">0 ฿</span></div>
+            <div class="pb-row" id="pbFeeRow" style="display:none;"><span>ค่าสมัครสมาชิกใหม่</span><span id="pbFee">0 ฿</span></div>
+            <div class="pb-row pb-discount" id="pbDiscRow" style="display:none;"><span id="pbDiscLabel">ส่วนลดสมาชิก</span><span id="pbDisc">-0 ฿</span></div>
+            <div class="pb-total"><span>ยอดสุทธิ</span><span id="sEstimate">0 ฿</span></div>
+          </div>
+          <div class="btn-row" style="margin-top:12px;"><button id="btnSaveSession" class="btn btn-primary" style="flex:1;" onclick="saveSession()">เปิดโต๊ะ & ออกใบเสร็จจอง →</button></div>
+        </div>
+        <div class="card"><h2>โต๊ะของฉัน (ข้อมูลส่วนตัว)</h2><div id="mySessionBox"></div></div>
+      </div>
+      <div class="card tier-banner-static" style="margin-top:4px;" aria-disabled="true">
+        <div class="card-head">
+          <h2>เรทราคาและสิทธิพิเศษสมาชิกระดับต่างๆ (Membership Tiers)</h2>
+          <span class="badge b-blue">อัปเดตสดจากฐานข้อมูล</span>
+        </div>
+        <div id="tierComparisonGrid" class="tier-grid"></div>
+      </div>
+    </section>
+
+    <!-- โซนลูกค้า 2 -->
+    <section id="customer-order" class="page">
+      <div class="card">
+        <h2>สั่งอาหาร (เฉพาะรอบปัจจุบันของโต๊ะฉัน)</h2>
+        <div class="active-banner" id="activeBanner"><span>ยังไม่ได้เปิดโต๊ะ</span></div>
+        <div class="toolbar-row">
+          <input id="menuSearch" placeholder="ค้นหาเมนูอาหาร..." oninput="renderMenuChecklist()">
+          <input id="orderNoteInput" placeholder="หมายเหตุถึงครัว (เช่น ไม่เผ็ด, ไม่ใส่ผัก)" style="flex:1;min-width:220px;">
+        </div>
+        <div id="menuChecklist" class="menu-checklist"></div>
+        <div class="summary-bar">
+          <div>เลือกแล้ว <strong id="pickedCount">0</strong> เมนู • ค่าเมนูพิเศษเพิ่ม <strong id="pickedExtra">0 ฿</strong></div>
+          <div class="btn-row" style="margin:0;">
+            <button class="btn btn-danger btn-sm" onclick="openPage('sos')">SOS เรียกพนักงาน</button>
+            <button class="btn btn-soft" onclick="clearMenuChecks()">ล้างติ๊ก</button>
+            <button class="btn btn-primary" id="btnSubmitOrder" onclick="submitMultiOrders()">ส่งออเดอร์ทันที</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2 id="orderListTitle">รายการอาหารของโต๊ะฉัน (รอบนี้)</h2>
+          <div class="btn-row">
+            <span id="customerOrderSyncStatus" class="badge b-blue">ซิงก์สถานะอัตโนมัติ</span>
+            <button class="btn btn-soft btn-sm" onclick="loadOrders()">รีเฟรชสถานะ</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>รหัส</th><th>โต๊ะ</th><th>เมนู</th><th>จำนวน</th><th>หมายเหตุ</th><th>ราคาเพิ่ม</th><th>สถานะ</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- หน้า 3: SOS -->
+    <section id="sos" class="page">
+      <div class="layout-2">
+        <div class="card">
+          <h2>SOS เรียกพนักงานประจำโต๊ะ</h2>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">แสดงเฉพาะคำขอที่ยังรอการแก้ไขของรอบปัจจุบัน เมื่อแก้ไขแล้วจะซ่อนจากหน้านี้ทันทีแต่ยังเก็บในฐานข้อมูล</p>
+          <div class="field"><label>โต๊ะของฉัน (รอบปัจจุบัน)</label><select id="sos_table_pick" disabled></select></div>
+          <div class="field"><label>ประเภทปัญหา</label><select id="sos_issue"><option value="หม้อ/เตาย่างใช้ไม่ได้">หม้อ/เตาย่างใช้ไม่ได้</option><option value="ไฟอ่อน / ขอเปลี่ยนถ่านหรือแก๊ส">ไฟอ่อน / ขอเปลี่ยนถ่านหรือแก๊ส</option><option value="ขอเติมน้ำซุป / เปลี่ยนตะแกรง">ขอเติมน้ำซุป / เปลี่ยนตะแกรง</option><option value="เรียกพนักงานด่วน / อื่นๆ">เรียกพนักงานด่วน / อื่นๆ</option></select></div>
+          <div class="field"><label>รายละเอียดเพิ่มเติม</label><textarea id="sos_note" rows="3"></textarea></div>
+          <button class="btn btn-danger" style="width:100%;" onclick="submitSos()">ส่ง SOS ให้พนักงานทันที</button>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>สถานะคำขอ SOS ของโต๊ะฉัน (รอบนี้)</h2><button class="btn btn-soft btn-sm" onclick="loadSos(true)">รีเฟรชสด</button></div>
+          <div class="table-wrap"><table><thead><tr><th>รหัส</th><th>โต๊ะ</th><th>ปัญหา</th><th>รายละเอียด</th><th>เวลา</th><th>สถานะ</th></tr></thead><tbody id="customerSosBody"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- หน้า 4: แอดมิน -->
+    <section id="admin" class="page">
+      <div class="admin-gate-banner">
+        <div><strong>โหมดแอดมิน (ปลดล็อกแล้ว)</strong> — ข้อมูลรวมทุกโต๊ะ & ประวัติย้อนหลังเฉพาะแอดมิน</div>
+        <div class="btn-row">
+          <button class="btn btn-soft btn-sm" onclick="refreshAdminFresh()">รีเฟรชสดจากฐานข้อมูล</button>
+          <button class="btn btn-soft btn-sm" onclick="runAutoCleanup(true)">ซ่อนรอบที่หมดเวลาออกจากหน้าลูกค้า</button>
+          <button class="btn btn-del btn-sm" onclick="lockAdmin()">ล็อกหน้าแอดมิน</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span>โต๊ะว่าง</span><strong id="stFree">0</strong></div>
+        <div class="stat"><span>กำลังทาน / จองคิว</span><strong id="stActive">0</strong></div>
+        <div class="stat"><span>รอเสิร์ฟ</span><strong id="stPending">0</strong></div>
+        <div class="stat"><span>SOS รอช่วยเหลือ</span><strong id="stSos">0</strong></div>
+      </div>
+
+      <div class="card"><h2>ตัวจับเวลารวมทุกโต๊ะที่กำลังทาน</h2><div id="adminTimerGrid" class="timer-grid"></div></div>
+
+      <div class="admin-select-strip">
+        <span class="admin-strip-label">เลือกรายการแอดมิน:</span>
+        <label class="admin-tab-chk active" id="tabLbl-order-summary"><input type="checkbox" checked onchange="switchAdminPanel('order-summary', this)"> สรุปรวมอาหารรายโต๊ะ</label>
+        <label class="admin-tab-chk active" id="tabLbl-orders"><input type="checkbox" checked onchange="switchAdminPanel('orders', this)"> ออเดอร์ & สถานะเสิร์ฟ</label>
+        <label class="admin-tab-chk active" id="tabLbl-sos"><input type="checkbox" checked onchange="switchAdminPanel('sos', this)"> คิว SOS พนักงาน</label>
+        <label class="admin-tab-chk active" id="tabLbl-sessions"><input type="checkbox" checked onchange="switchAdminPanel('sessions', this)"> รอบทาน / เช็กบิล</label>
+        <label class="admin-tab-chk" id="tabLbl-menu"><input type="checkbox" onchange="switchAdminPanel('menu', this)"> จัดการเมนู</label>
+        <label class="admin-tab-chk" id="tabLbl-table"><input type="checkbox" onchange="switchAdminPanel('table', this)"> จัดการโต๊ะ & QR</label>
+        <label class="admin-tab-chk" id="tabLbl-member"><input type="checkbox" onchange="switchAdminPanel('member', this)"> ลูกค้า / แพ็กเกจ / กฎเวลา</label>
+      </div>
+
+      <div id="panel-order-summary" class="admin-panel active">
+        <div class="card">
+          <div class="card-head">
+            <h2>สรุปรวมอาหารที่แต่ละโต๊ะสั่ง (แยกตามรอบเข้าทาน & ชนิดอาหาร)</h2>
+            <div class="toolbar-row" style="margin:0;">
+              <select id="summarySessionFilter" onchange="renderAdminOrderSummaryByTable()"><option value="all">ทุกรอบที่เปิดอยู่</option></select>
+              <button class="btn btn-soft btn-sm" onclick="syncOrderSummaryFromDB(true)">รีเฟรช & ซิงก์ฐานข้อมูล</button>
+            </div>
+          </div>
+          <div id="adminOrderSummaryGrid" class="admin-summary-grid"></div>
+        </div>
+      </div>
+
+      <div id="panel-sos" class="admin-panel active">
+        <div class="card"><h2>คิว SOS เรียกพนักงาน (เก็บประวัติครบทุกเคส)</h2><div class="table-wrap"><table><thead><tr><th>รหัส</th><th>รอบ</th><th>โต๊ะ</th><th>ปัญหา</th><th>รายละเอียด</th><th>เวลา</th><th>สถานะ</th><th>ซ่อนลูกค้า</th><th>จัดการ</th></tr></thead><tbody id="adminSosBody"></tbody></table></div></div>
+      </div>
+
+      <div id="panel-orders" class="admin-panel active">
+        <div class="card">
+          <div class="card-head">
+            <h2>จัดการออเดอร์ทั้งหมด</h2>
+            <div class="toolbar-row" style="margin:0;"><input id="adSearch" placeholder="ค้นหารอบ / โต๊ะ / เมนู..." oninput="renderAdminOrders()"><select id="adStatusFilter" onchange="renderAdminOrders()"><option value="all">ทุกสถานะ</option><option value="รอเสิร์ฟ">รอเสิร์ฟ</option><option value="กำลังทำ">กำลังทำ</option><option value="เสิร์ฟแล้ว">เสิร์ฟแล้ว</option><option value="ยกเลิก">ยกเลิก</option></select><button class="btn btn-soft btn-sm" onclick="exportOrdersCSV()">Export CSV</button></div>
+            <div class="btn-row"><button class="btn btn-ok btn-sm" onclick="bulkServeOrders()">✓ เสิร์ฟแล้ว</button><button class="btn btn-del btn-sm" onclick="bulkDeleteOrders()">ลบที่ติ๊ก</button></div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th style="width:36px;"><input type="checkbox" id="chkAllAdmin" onchange="toggleAllAdminChecks(this.checked)"></th><th>รหัส</th><th>รอบ</th><th>โต๊ะ</th><th>เมนู</th><th>จำนวน</th><th>หมายเหตุ</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="adminOrdersBody"></tbody></table></div>
+        </div>
+      </div>
+
+      <div id="panel-sessions" class="admin-panel active">
+        <div class="card"><h2>จัดการรอบทาน / เช็กบิล (เก็บครบแม้ลูกค้าซ่อนไปแล้ว)</h2><div class="table-wrap"><table><thead><tr><th>รหัส</th><th>โต๊ะ</th><th>ผู้จอง</th><th>เริ่ม-หมดเวลา</th><th>สถานะ</th><th>ซ่อนลูกค้า</th><th>ยอดสุทธิ</th><th>จัดการ</th></tr></thead><tbody id="adminSessionsBody"></tbody></table></div></div>
+      </div>
+
+      <div id="panel-menu" class="admin-panel">
+        <div class="layout-2">
+          <div class="card"><h2>แก้ไขเมนู</h2><div class="field"><label>เมนู</label><select id="adm_menu_pick" onchange="fillMenuEditForm()"></select></div><div class="row-2"><div class="field"><label>ราคาเพิ่ม</label><input id="adm_menu_price" type="number" min="0" value="0"></div><div class="field"><label>สถานะ</label><select id="adm_menu_avail"><option value="true">พร้อมเสิร์ฟ</option><option value="false">หมดชั่วคราว</option></select></div></div><div class="btn-row"><button class="btn btn-primary" onclick="updateMenu()">บันทึก</button><button class="btn btn-del" onclick="deleteSelectedMenu()">ลบ</button></div></div>
+          <div class="card"><h2>เมนูทั้งหมด</h2><div class="table-wrap"><table><thead><tr><th>รหัส</th><th>ชื่อเมนู</th><th>ราคาเพิ่ม</th><th>สถานะ</th></tr></thead><tbody id="menusBody"></tbody></table></div></div>
+        </div>
+      </div>
+
+      <div id="panel-table" class="admin-panel">
+        <div class="layout-2">
+          <div class="card"><h2>แก้ไขโต๊ะ</h2><div class="field"><label>โต๊ะ</label><select id="adm_table_pick" onchange="fillTableEditForm()"></select></div><div class="row-2"><div class="field"><label>ที่นั่ง</label><input id="adm_table_seats" type="number" min="1" value="4"></div><div class="field"><label>สถานะ</label><select id="adm_table_status"><option value="ว่าง">ว่าง</option><option value="จองแล้ว">จองแล้ว</option><option value="ไม่ว่าง">ไม่ว่าง</option></select></div></div><button class="btn btn-primary" onclick="updateTable()">อัปเดตโต๊ะ</button></div>
+          <div class="card"><h2>โต๊ะทั้งหมด</h2><div class="table-wrap"><table><thead><tr><th>เลขโต๊ะ</th><th>ที่นั่ง</th><th>สถานะ</th></tr></thead><tbody id="tablesBody"></tbody></table></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>QR Code ประจำโต๊ะ</h2><div class="btn-row"><button class="btn btn-soft btn-sm" onclick="openAppQrModal()">QR หน้าหลัก</button><button class="btn btn-primary btn-sm" onclick="renderAllTableQrGrid()">สร้าง QR ทุกโต๊ะ</button></div></div>
+          <div id="adminTableQrGrid" class="qr-table-grid"></div>
+        </div>
+      </div>
+
+      <div id="panel-member" class="admin-panel">
+        <div class="layout-2">
+          <div class="card">
+            <h2>ลูกค้า / แพ็กเกจ / กฎเวลา</h2>
+            <div class="field"><label>ลูกค้า</label><select id="adm_cust_pick" onchange="fillCustEditForm()"></select></div>
+            <div class="row-2"><div class="field"><label>ระดับ</label><select id="adm_cust_level"><option>ทั่วไป</option><option>Silver</option><option>Gold</option><option>VIP</option></select></div><div class="field"><label>ใช้สิทธิ์</label><input id="adm_cust_used" type="number" min="0" value="0"></div></div>
+            <button class="btn btn-soft" style="margin-bottom:12px;" onclick="updateCustomer()">บันทึกข้อมูลลูกค้า</button>
+            <div class="field"><label>แพ็กเกจ</label><select id="adm_pkg_pick" onchange="fillPkgEditForm()"></select></div>
+            <div class="row-2"><div class="field"><label>ผู้ใหญ่</label><input id="adm_pkg_adult" type="number" value="0"></div><div class="field"><label>เด็ก</label><input id="adm_pkg_child" type="number" value="0"></div></div>
+            <div class="field"><label>เกณฑ์ส่วนสูงเด็ก (ซม.)</label><input id="adm_pkg_height" type="number" value="120"></div>
+            <button class="btn btn-primary" style="margin-bottom:12px;" onclick="updatePackage()">อัปเดตแพ็กเกจ</button>
+            <div class="row-2"><div class="field"><label>ผ่อนผัน (นาที)</label><input id="cfg_grace" type="number" min="0" value="10"></div><div class="field"><label>ค่าปรับ/นาที</label><input id="cfg_ot_rate" type="number" min="0" value="5"></div></div>
+            <div class="row-2"><div class="field"><label>เตือนก่อนหมด (นาที)</label><input id="cfg_warn_min" type="number" min="1" value="10"></div><div class="field"><label>ค่าปรับยกเลิกจอง</label><input id="cfg_cancel_fee" type="number" min="0" value="100"></div></div>
+            <button class="btn btn-ok" onclick="saveTimerPolicy()">บันทึกกฎเวลา</button>
+          </div>
+          <div class="card">
+            <h2>ลูกค้า & แพ็กเกจ</h2>
+            <div class="table-wrap" style="margin-bottom:12px;"><table><thead><tr><th>รหัส</th><th>ชื่อ</th><th>ระดับ</th><th>ใช้สิทธิ์</th></tr></thead><tbody id="customersBody"></tbody></table></div>
+            <div class="table-wrap"><table><thead><tr><th>แพ็กเกจ</th><th>ผู้ใหญ่</th><th>เด็ก</th></tr></thead><tbody id="packagesBody"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modals -->
+  <div id="qrModal" class="modal-backdrop" onclick="if(event.target===this)closeQrModal()">
+    <div class="modal-box">
+      <h3 id="qrModalTitle">QR Code</h3>
+      <p style="font-size:12.5px;color:var(--text-muted);" id="qrModalDesc"></p>
+      <div class="qr-box-wrap"><div id="qrModalCanvas" class="qr-canvas-holder"></div><div id="qrModalUrl" class="qr-url-preview"></div></div>
+      <div class="btn-row" style="margin-top:14px;justify-content:flex-end;"><button class="btn btn-soft btn-sm" onclick="copyQrUrl()">คัดลอกลิงก์</button><button class="btn btn-primary btn-sm" onclick="downloadQrPng()">ดาวน์โหลด PNG</button><button class="btn btn-del btn-sm" onclick="closeQrModal()">ปิด</button></div>
+    </div>
+  </div>
+
+  <div id="adminPinModal" class="modal-backdrop" onclick="if(event.target===this)closeAdminPinModal()">
+    <div class="modal-box">
+      <h3>ยืนยันรหัสเข้าหน้าแอดมิน</h3>
+      <div class="field"><label>รหัสแอดมิน</label><input type="password" id="adminPinInput" maxlength="10" onkeydown="if(event.key==='Enter')verifyAdminPin()"></div>
+      <div class="btn-row" style="justify-content:flex-end;"><button class="btn btn-primary" onclick="verifyAdminPin()">เข้าสู่หน้าแอดมิน</button><button class="btn btn-del" onclick="closeAdminPinModal()">ยกเลิก</button></div>
+    </div>
+  </div>
+
+  <div id="billModal" class="modal-backdrop" onclick="if(event.target===this)closeBillModal()">
+    <div class="modal-box">
+      <h3 id="billTitle">เช็กบิล & ใบเสร็จ</h3>
+      <div id="billContent"></div>
+      <div id="checkoutControls">
+        <div class="row-2" style="margin-top:12px;">
+          <div class="field"><label>วิธีชำระเงิน</label><select id="billPayMethod"><option value="เงินสด">เงินสด</option><option value="สแกน QR / PromptPay">สแกน QR / PromptPay</option><option value="บัตรเครดิต/เดบิต">บัตรเครดิต/เดบิต</option></select></div>
+          <div class="field"><label>ค่าปรับเศษอาหารเหลือ (฿)</label><input type="number" id="billLeftoverPenalty" min="0" value="0" oninput="recalcBillModal()"></div>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:14px;justify-content:flex-end;"><button class="btn btn-soft btn-sm" onclick="window.print()">พิมพ์ใบเสร็จ</button><button class="btn btn-ok btn-sm" id="btnConfirmCheckout">ยืนยันเช็กบิล & คืนโต๊ะ</button><button class="btn btn-del btn-sm" onclick="closeBillModal()">ปิด</button></div>
+    </div>
+  </div>
+
+
+  <div id="forgotPwModal" class="modal-backdrop" onclick="if(event.target===this)closeForgotPasswordModal()">
+    <div class="modal-box">
+      <h3>กู้คืนรหัสผ่านด้วยเบอร์โทร & OTP 6 หลัก</h3>
+      <div class="field">
+        <label>เบอร์โทรศัพท์ที่ลงทะเบียนไว้ (10 หลัก)</label>
+        <div class="otp-row">
+          <input id="fp_phone" placeholder="08xxxxxxxx" maxlength="10" style="margin:0;">
+          <button type="button" class="btn btn-soft btn-sm" onclick="sendResetOtp()">ขอรหัส OTP</button>
+        </div>
+        <div id="fp_otp_preview" style="font-size:12px;color:var(--primary-dark);margin-top:5px;"></div>
+      </div>
+      <div class="field">
+        <label>รหัส OTP 6 หลัก</label>
+        <input id="fp_otp_code" placeholder="กรอกรหัส OTP 6 หลัก" maxlength="6">
+      </div>
+      <div class="field">
+        <label>รหัสผ่านใหม่ (รัดกุม ≥ 8 ตัวอักษร)</label>
+        <input type="password" id="fp_new_password" placeholder="พิมพ์ใหญ่, พิมพ์เล็ก, ตัวเลข และอักขระพิเศษ" oninput="renderPasswordStrength('fp_new_password','fpPwMeter','fpPwHint')">
+        <div class="pw-meter"><div id="fpPwMeter"></div></div>
+        <div id="fpPwHint" style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">ต้องมี ≥ 8 ตัวอักษร, ตัวพิมพ์ใหญ่, ตัวพิมพ์เล็ก, ตัวเลข และอักขระพิเศษ</div>
+      </div>
+      <div class="field">
+        <label>ยืนยันรหัสผ่านใหม่</label>
+        <input type="password" id="fp_confirm_password" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง">
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;margin-top:12px;">
+        <button type="button" class="btn btn-primary" onclick="confirmResetPasswordWithOtp()">ยืนยันเปลี่ยนรหัสผ่าน</button>
+        <button type="button" class="btn btn-del" onclick="closeForgotPasswordModal()">ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://sxtqlyavhkzkxuwtgqvl.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_Fjps8yi16DgZXhlcUabdVQ_tm7O4T_A";
+    const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+  </script>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const ADMIN_PIN_REGEX = /^6940011010$/;
+    const SHOP_HOURS = { openMin: 13 * 60, lastOrderMin: 21 * 60 + 30, closeMin: 23 * 60 };
+    const getNowMinutes = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+    const isWithinLastOrderWindow = () => { const m = getNowMinutes(); return m >= SHOP_HOURS.openMin && m <= SHOP_HOURS.lastOrderMin; };
+
+    function guardShopBookingTime(isReserveCheck, reservedLocalValue) {
+      if (isReserveCheck) {
+        if (!reservedLocalValue) return "กรุณาเลือกวัน-เวลาที่จองคิวล่วงหน้า";
+        const chosen = new Date(reservedLocalValue);
+        if (isNaN(chosen.getTime())) return "รูปแบบวัน-เวลาไม่ถูกต้อง";
+        const rm = chosen.getHours() * 60 + chosen.getMinutes();
+        if (rm < SHOP_HOURS.openMin || rm > SHOP_HOURS.closeMin - 30) return "จองคิวล่วงหน้าได้เฉพาะ 13:00–22:30 น.";
+        return null;
+      }
+      if (!isWithinLastOrderWindow()) return "นอกเวลารับเปิดโต๊ะ (เปิด 13:00–23:00 น. รับออเดอร์สุดท้าย 21:30 น.)";
+      return null;
+    }
+    function guardShopOrderTime() {
+      return isWithinLastOrderWindow() ? null : "เลยเวลารับออเดอร์สุดท้ายแล้ว (21:30 น.)";
+    }
+
+    let adminUnlocked = sessionStorage.getItem("admin_unlocked_v15") === "1";
+    let tierMap = {
+      "ทั่วไป": { fee_baht: 0, discount_pct: 0, quota_per_month: 0, perks: "สะสมประวัติการจอง • ใช้บริการระบบสั่งอาหารและ SOS รายโต๊ะได้เต็มรูปแบบ" },
+      "Silver": { fee_baht: 199, discount_pct: 5, quota_per_month: 2, perks: "ส่วนลดค่าบุฟเฟ่ต์ 5% สูงสุด 2 ครั้ง/เดือน • ฟรีเครื่องดื่มรีฟิล 1 แก้ว/รอบ • แจ้งเตือนเวลาอัตโนมัติ" },
+      "Gold": { fee_baht: 399, discount_pct: 10, quota_per_month: 4, perks: "ส่วนลดค่าบุฟเฟ่ต์ 10% สูงสุด 4 ครั้ง/เดือน • ฟรีเครื่องดื่มรีฟิลทุกท่าน • สิทธิ์จองคิวล่วงหน้าในเวลาเร่งด่วน" },
+      "VIP": { fee_baht: 699, discount_pct: 15, quota_per_month: 8, perks: "ส่วนลดค่าบุฟเฟ่ต์ 15% สูงสุด 8 ครั้ง/เดือน • ฟรีเมนูพิเศษตามฤดูกาล 1 จาน/โต๊ะ • เพิ่มช่วงผ่อนผันเวลาฟรี +10 นาที • Priority SOS" }
+    };
+    let timerPolicy = {
+      graceMin: Number(localStorage.getItem("cfg_grace") || 10),
+      otRate: Number(localStorage.getItem("cfg_ot_rate") || 5),
+      warnMin: Number(localStorage.getItem("cfg_warn_min") || 10),
+      cancelFee: Number(localStorage.getItem("cfg_cancel_fee") || 100)
+    };
+    let cacheTables = [], cachePackages = [], cacheMenus = [], cacheSessions = [], cacheOrders = [], cacheCustomers = [], cacheSos = [], cacheSummaryRows = [];
+    let mySessionId = localStorage.getItem("mySessionId_v15") || "";
+    let bookingMode = "ทานเลย";
+
+    function toast(msg, ok = true) {
+      const el = $("toast"); el.textContent = msg; el.className = ok ? "ok" : "err";
+      clearTimeout(window._t); window._t = setTimeout(() => { el.className = ""; el.textContent = ""; }, 4200);
+    }
+
+    async function openPage(id) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      $(id).classList.add("active"); $("nav-" + id).classList.add("active");
+      if (id === "customer-order") { await loadOrders(); renderActiveContext(); renderOrders(); }
+      if (id === "sos") { await loadSos(true); renderCustomerSos(); }
+      if (id === "admin") { await refreshAdminFresh(); }
+    }
+
+    function requestAdminAccess() {
+      if (adminUnlocked) { openPage("admin"); return; }
+      $("adminPinInput").value = ""; $("adminPinModal").classList.add("open"); setTimeout(() => $("adminPinInput").focus(), 60);
+    }
+    function closeAdminPinModal() { $("adminPinModal").classList.remove("open"); }
+    function verifyAdminPin() {
+      if (!ADMIN_PIN_REGEX.test($("adminPinInput").value.trim())) return toast("รหัสแอดมินไม่ถูกต้อง", false);
+      adminUnlocked = true; sessionStorage.setItem("admin_unlocked_v15", "1"); closeAdminPinModal(); openPage("admin");
+    }
+    function lockAdmin() { adminUnlocked = false; sessionStorage.removeItem("admin_unlocked_v15"); openPage("customer-book"); }
+    function switchAdminPanel(panelKey, chkEl) { $("panel-" + panelKey).classList.toggle("active", chkEl.checked); $("tabLbl-" + panelKey).classList.toggle("active", chkEl.checked); }
+
+    function setBookingMode(mode) {
+      bookingMode = mode;
+      $("modeNow").classList.toggle("active", mode === "ทานเลย");
+      $("modeReserve").classList.toggle("active", mode === "จองคิวล่วงหน้า");
+      $("reserveTimeField").style.display = mode === "จองคิวล่วงหน้า" ? "block" : "none";
+      $("btnSaveSession").textContent = mode === "จองคิวล่วงหน้า" ? "ยืนยันจอง & ออกใบเสร็จจอง" : "เปิดโต๊ะ & ออกใบเสร็จจอง →";
+    }
+    function toggleCustMode() {
+      const val = document.querySelector('input[name="custMode"]:checked').value;
+      $("custExistingBox").style.display = val === "existing" ? "block" : "none";
+      $("custNewBox").style.display = val === "new" ? "block" : "none";
+      renderPriceBreakdown();
+    }
+    function saveTimerPolicy() {
+      timerPolicy = { graceMin: Math.max(0, Number($("cfg_grace").value || 0)), otRate: Math.max(0, Number($("cfg_ot_rate").value || 0)), warnMin: Math.max(1, Number($("cfg_warn_min").value || 10)), cancelFee: Math.max(0, Number($("cfg_cancel_fee").value || 0)) };
+      localStorage.setItem("cfg_grace", timerPolicy.graceMin); localStorage.setItem("cfg_ot_rate", timerPolicy.otRate); localStorage.setItem("cfg_warn_min", timerPolicy.warnMin); localStorage.setItem("cfg_cancel_fee", timerPolicy.cancelFee);
+      toast("บันทึกกฎเวลาแล้ว ✓"); renderMySession(); renderAdminDashboard();
+    }
+    function badge(s) {
+      if (["ว่าง", "เสิร์ฟแล้ว", "เช็กบิลแล้ว", "แก้ไขแล้ว", "VIP", "Gold", "พร้อมเสิร์ฟ"].includes(s)) return `<span class="badge b-ok">${s}</span>`;
+      if (["จองคิวแล้ว", "จองแล้ว", "รอเสิร์ฟ", "กำลังทำ", "รอพนักงาน", "Silver"].includes(s)) return `<span class="badge b-warn">${s}</span>`;
+      if (["ไม่ว่าง", "กำลังทาน"].includes(s)) return `<span class="badge b-blue">${s}</span>`;
+      return `<span class="badge b-err">${s}</span>`;
+    }
+    const nextCode = (prefix, rows, key) => {
+      const nums = rows.map(r => parseInt(String(r[key]).replace(/\D/g, ""), 10)).filter(n => !isNaN(n));
+      return prefix + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3, "0");
+    };
+    function fmtClock(sec) {
+      const sign = sec < 0 ? "-" : "", abs = Math.abs(Math.floor(sec));
+      return (Math.floor(abs / 3600) ? sign + String(Math.floor(abs / 3600)).padStart(2, "0") + ":" : sign) + String(Math.floor((abs % 3600) / 60)).padStart(2, "0") + ":" + String(abs % 60).padStart(2, "0");
+    }
+    function computeSessionTiming(s) {
+      const durMin = Number(s.duration_min || s.session_package?.[0]?.buffet_package?.time_limit_min || 90);
+      const graceMin = Number(s.grace_min ?? timerPolicy.graceMin), otRate = Number(s.overtime_fee_per_min ?? timerPolicy.otRate);
+      if (s.status !== "กำลังทาน" || !s.started_at) return { state: s.status, remSec: durMin * 60, overMin: 0, otFee: 0, startStr: "-", endStr: "-", durMin, graceMin, otRate, expired: false };
+      const startMs = new Date(s.started_at).getTime(), endMs = startMs + durMin * 60000, graceEndMs = endMs + graceMin * 60000, nowMs = Date.now();
+      const remSec = Math.floor((endMs - nowMs) / 1000);
+      let state = "ok", overMin = 0, otFee = 0, expired = false;
+      if (nowMs > graceEndMs) { state = "overtime"; expired = true; overMin = Math.ceil((nowMs - graceEndMs) / 60000); otFee = overMin * otRate; }
+      else if (nowMs > endMs) state = "grace";
+      else if (remSec <= timerPolicy.warnMin * 60) state = "warn";
+      const opts = { hour: "2-digit", minute: "2-digit" };
+      return { state, remSec, overMin, otFee, durMin, graceMin, otRate, expired, startStr: new Date(startMs).toLocaleTimeString("th-TH", opts), endStr: new Date(endMs).toLocaleTimeString("th-TH", opts) };
+    }
+
+    async function loadTiers() {
+      const { data } = await db.from("membership_tier").select("*");
+      if (data && data.length) data.forEach(t => tierMap[t.tier_name] = t);
+      $("new_c_level").innerHTML = Object.keys(tierMap).map(k => `<option value="${k}">${k} (${tierMap[k].fee_baht}฿ • ลด ${tierMap[k].discount_pct}%)</option>`).join("");
+      $("new_c_level").value = "Silver";
+      renderNewTierInfo();
+      renderTierComparison();
+    }
+    function renderNewTierInfo() {
+      const lv = $("new_c_level").value || "Silver", t = tierMap[lv] || tierMap["ทั่วไป"];
+      $("newTierInfo").innerHTML = `<div><strong>${lv}</strong> — ค่าสมัคร: <strong>${t.fee_baht} ฿</strong> • ลด <strong>${t.discount_pct}%</strong> (${t.quota_per_month} ครั้ง/เดือน)</div><div style="color:var(--text-muted);margin-top:3px;">${t.perks || ""}</div>`;
+      renderPriceBreakdown();
+      renderTierComparison();
+    }
+    function renderTierComparison() {
+      const grid = $("tierComparisonGrid");
+      if (!grid) return;
+      grid.innerHTML = Object.entries(tierMap).map(([name, t]) => `
+        <div class="tier-card" tabindex="-1" aria-disabled="true">
+          <div class="tier-card-head">
+            <span>${name}</span>
+            <span class="tier-card-fee">${Number(t.fee_baht) > 0 ? t.fee_baht + " ฿" : "ฟรี"}</span>
+          </div>
+          <div style="margin-bottom:4px;">ส่วนลด <strong>${t.discount_pct}%</strong> • โควตา <strong>${t.quota_per_month}</strong> ครั้ง/เดือน</div>
+          <div style="color:var(--text-muted);font-size:11.5px;">${t.perks || "-"}</div>
+        </div>
+      `).join("");
+    }
+
+    async function loadAll() {
+      $("cfg_grace").value = timerPolicy.graceMin; $("cfg_ot_rate").value = timerPolicy.otRate; $("cfg_warn_min").value = timerPolicy.warnMin; $("cfg_cancel_fee").value = timerPolicy.cancelFee;
+      await loadTiers();
+      await Promise.all([loadTables(), loadCustomers(), loadPackages(), loadMenus()]);
+      await Promise.all([loadSessions(), loadOrders(), loadSos(false), loadOrderSummaryFromDB()]);
+      if (verifiedMemberId) {
+        if ($("s_customer")) $("s_customer").value = verifiedMemberId;
+        updateMemberAuthUI();
+        await syncMemberAccountAcrossDevices(verifiedMemberId, mySessionId);
+      }
+    }
+    async function refreshAll() { await loadAll(); }
+
+    async function refreshAdminFresh() {
+      await Promise.all([loadTables(), loadSessions(), loadOrders(), loadSos(false), loadOrderSummaryFromDB()]);
+      renderAdminDashboard(); renderAdminOrderSummaryByTable(); renderAdminOrders(); renderAdminSos(); renderAdminSessions();
+    }
+
+    async function loadTables() {
+      const { data, error } = await db.from("dining_tables").select("*").order("table_no");
+      if (error) return toast(error.message, false);
+      cacheTables = data;
+      $("stFree").textContent = data.filter(t => t.status === "ว่าง").length;
+      const freeTables = data.filter(t => t.status === "ว่าง"), prevPick = $("s_table").value;
+      $("s_table").innerHTML = freeTables.length ? '<option value="">— เลือกโต๊ะว่าง —</option>' + freeTables.map(t => `<option value="${t.table_id}">${t.table_no} (${t.seats} ที่นั่ง)</option>`).join("") : '<option value="">ไม่มีโต๊ะว่าง</option>';
+      if (freeTables.some(t => t.table_id === prevPick)) $("s_table").value = prevPick;
+      else if (freeTables.length) { $("s_table").value = freeTables[0].table_id; onTablePick(); }
+      const allOpt = data.map(t => `<option value="${t.table_id}">${t.table_no} (${t.seats} ที่นั่ง • ${t.status})</option>`).join("");
+      $("adm_table_pick").innerHTML = allOpt; fillTableEditForm();
+      $("tablesBody").innerHTML = data.map(t => `<tr><td><strong>${t.table_no}</strong></td><td>${t.seats}</td><td>${badge(t.status)}</td></tr>`).join("");
+      syncSosTableLock();
+    }
+    function syncSosTableLock() {
+      const cur = cacheSessions.find(s => s.session_id === mySessionId && !s.hidden_from_customer);
+      const sel = $("sos_table_pick");
+      if (!sel) return;
+      if (cur) {
+        const t = cacheTables.find(x => x.table_id === cur.table_id);
+        sel.innerHTML = `<option value="${cur.table_id}">โต๊ะ ${t?.table_no ?? cur.table_id} (รอบ ${cur.session_id})</option>`;
+      } else {
+        sel.innerHTML = '<option value="">กรุณาเปิดโต๊ะก่อนส่ง SOS</option>';
+      }
+    }
+    function onTablePick() { const t = cacheTables.find(x => x.table_id === $("s_table").value); if (t) { $("s_adult").value = Math.min(t.seats, 2); renderPriceBreakdown(); } }
+    function fillTableEditForm() { const t = cacheTables.find(x => x.table_id === $("adm_table_pick").value); if (t) { $("adm_table_seats").value = t.seats; $("adm_table_status").value = t.status; } }
+    async function updateTable() { await db.from("dining_tables").update({ seats: Number($("adm_table_seats").value || 4), status: $("adm_table_status").value }).eq("table_id", $("adm_table_pick").value); toast("อัปเดตโต๊ะแล้ว ✓"); loadTables(); }
+
+    async function loadCustomers() {
+      const { data } = await db.from("customer").select("*").order("customer_id", { ascending: false });
+      cacheCustomers = data || [];
+      if (verifiedMemberId && !cacheCustomers.some(c => c.customer_id === verifiedMemberId)) {
+        verifiedMemberId = "";
+        sessionStorage.removeItem("verifiedMemberId_v15");
+        if ($("s_customer")) $("s_customer").value = "";
+      }
+      $("adm_cust_pick").innerHTML = cacheCustomers.map(c => `<option value="${c.customer_id}">${c.name} (${c.member_level})</option>`).join("");
+      fillCustEditForm(); updateMemberAuthUI();
+      $("customersBody").innerHTML = cacheCustomers.map(c => `<tr><td>${c.customer_id}</td><td>${c.name}</td><td>${badge(c.member_level)}</td><td>${c.used_this_month ?? 0}</td></tr>`).join("");
+    }
+    function fillCustEditForm() { const c = cacheCustomers.find(x => x.customer_id === $("adm_cust_pick").value); if (c) { $("adm_cust_level").value = c.member_level; $("adm_cust_used").value = c.used_this_month ?? 0; } }
+    async function updateCustomer() { await db.from("customer").update({ member_level: $("adm_cust_level").value, used_this_month: Number($("adm_cust_used").value || 0) }).eq("customer_id", $("adm_cust_pick").value); toast("บันทึกแล้ว ✓"); loadCustomers(); }
+
+    async function loadPackages() {
+      const { data } = await db.from("buffet_package").select("*").order("package_id");
+      cachePackages = data || [];
+      if (!$("s_pkg").value && cachePackages.length) $("s_pkg").value = cachePackages[0].package_id;
+      renderPkgCards();
+      $("adm_pkg_pick").innerHTML = cachePackages.map(p => `<option value="${p.package_id}">${p.name}</option>`).join("");
+      fillPkgEditForm();
+      $("packagesBody").innerHTML = cachePackages.map(p => `<tr><td><strong>${p.name}</strong></td><td>${p.price_adult}฿</td><td>${p.price_child}฿</td></tr>`).join("");
+      renderPriceBreakdown();
+    }
+    function renderPkgCards() {
+      const cur = $("s_pkg").value;
+      $("pkgCards").innerHTML = cachePackages.map(p => `
+        <div class="pkg-card ${p.package_id === cur ? "selected" : ""}" onclick="pickPackage('${p.package_id}')">
+          <div class="pkg-card-top"><span>${p.name}</span><span>ผู้ใหญ่ ${p.price_adult} ฿</span></div>
+          <div class="pkg-card-sub"><span>เด็ก ${p.price_child} ฿ (≤${p.child_max_height_cm ?? 120} ซม.)</span><span>${p.time_limit_min ?? 90} นาที</span></div>
+          ${(p.description || p.perks) ? `<div class="pkg-perks">${p.description ? `<div>${p.description}</div>` : ""}${p.perks ? `<div>🎁 ${p.perks}</div>` : ""}</div>` : ""}
+        </div>`).join("");
+    }
+    function pickPackage(pid) { $("s_pkg").value = pid; renderPkgCards(); renderPriceBreakdown(); }
+    function fillPkgEditForm() { const p = cachePackages.find(x => x.package_id === $("adm_pkg_pick").value); if (p) { $("adm_pkg_adult").value = p.price_adult; $("adm_pkg_child").value = p.price_child; $("adm_pkg_height").value = p.child_max_height_cm ?? 120; } }
+    async function updatePackage() { await db.from("buffet_package").update({ price_adult: Number($("adm_pkg_adult").value || 0), price_child: Number($("adm_pkg_child").value || 0), child_max_height_cm: Number($("adm_pkg_height").value || 120) }).eq("package_id", $("adm_pkg_pick").value); toast("อัปเดตแพ็กเกจแล้ว ✓"); loadPackages(); }
+
+    function renderPriceBreakdown() {
+      const p = cachePackages.find(x => x.package_id === $("s_pkg").value);
+      const buffetSub = p ? (Number($("s_adult").value || 0) * Number(p.price_adult)) + (Number($("s_child").value || 0) * Number(p.price_child)) : 0;
+      const custMode = document.querySelector('input[name="custMode"]:checked').value;
+      let fee = 0, disc = 0, discLabel = "ส่วนลดสมาชิก";
+      if (custMode === "new") { fee = Number((tierMap[$("new_c_level").value] || tierMap["ทั่วไป"]).fee_baht || 0); $("existingTierInfo").style.display = "none"; }
+      else if (custMode === "existing" && $("s_customer").value) {
+        const c = cacheCustomers.find(x => x.customer_id === $("s_customer").value);
+        if (c) { const t = tierMap[c.member_level] || tierMap["ทั่วไป"], used = Number(c.used_this_month || 0); $("existingTierInfo").style.display = "block"; $("existingTierInfo").innerHTML = `ระดับ: <strong>${c.member_level}</strong> • ใช้สิทธิ์ ${used}/${t.quota_per_month}`; if (t.discount_pct > 0 && used < t.quota_per_month) { disc = Math.round(buffetSub * (t.discount_pct / 100)); discLabel = `ส่วนลด ${c.member_level} (${t.discount_pct}%)`; } }
+      } else $("existingTierInfo").style.display = "none";
+      $("pbBuffet").textContent = buffetSub.toLocaleString() + " ฿"; $("pbFeeRow").style.display = fee > 0 ? "flex" : "none"; $("pbFee").textContent = "+" + fee.toLocaleString() + " ฿";
+      $("pbDiscRow").style.display = disc > 0 ? "flex" : "none"; $("pbDiscLabel").textContent = discLabel; $("pbDisc").textContent = "-" + disc.toLocaleString() + " ฿";
+      $("sEstimate").textContent = Math.max(0, buffetSub + fee - disc).toLocaleString() + " ฿";
+    }
+
+    async function loadMenus() {
+      const { data } = await db.from("menu_item").select("*").order("item_id");
+      cacheMenus = data || []; renderMenuChecklist();
+      $("adm_menu_pick").innerHTML = cacheMenus.map(m => `<option value="${m.item_id}">${m.name}</option>`).join(""); fillMenuEditForm();
+      $("menusBody").innerHTML = cacheMenus.map(m => `<tr><td>${m.item_id}</td><td>${m.name}</td><td>${m.extra_price > 0 ? "+" + m.extra_price + "฿" : "ฟรี"}</td><td>${badge(m.is_available ? "พร้อมเสิร์ฟ" : "หมดชั่วคราว")}</td></tr>`).join("");
+    }
+    function fillMenuEditForm() { const m = cacheMenus.find(x => x.item_id === $("adm_menu_pick").value); if (m) { $("adm_menu_price").value = m.extra_price; $("adm_menu_avail").value = m.is_available ? "true" : "false"; } }
+    async function updateMenu() { await db.from("menu_item").update({ extra_price: Number($("adm_menu_price").value || 0), is_available: $("adm_menu_avail").value === "true" }).eq("item_id", $("adm_menu_pick").value); toast("อัปเดตเมนูแล้ว ✓"); loadMenus(); }
+    async function deleteSelectedMenu() { if (!confirm("ลบเมนูนี้?")) return; await db.from("menu_item").delete().eq("item_id", $("adm_menu_pick").value); toast("ลบแล้ว ✓"); loadMenus(); }
+
+    function renderMenuChecklist() {
+      const q = ($("menuSearch")?.value || "").trim().toLowerCase();
+      const items = cacheMenus.filter(m => m.is_available !== false && (!q || m.name.toLowerCase().includes(q)));
+      $("menuChecklist").innerHTML = items.map(m => `<div class="menu-check-item" id="card_${m.item_id}" onclick="toggleMenuCard('${m.item_id}', event)"><div class="menu-left"><input type="checkbox" class="m-chk" data-id="${m.item_id}" data-price="${m.extra_price}" onchange="updatePickedSummary()"><div><div class="menu-title">${m.name}</div><div class="menu-sub">${m.extra_price > 0 ? "+" + m.extra_price + " ฿" : "รวมในบุฟเฟ่ต์"}</div></div></div><input type="number" class="qty-box" id="qty_${m.item_id}" min="1" value="1" oninput="updatePickedSummary()"></div>`).join("");
+      updatePickedSummary();
+    }
+    function toggleMenuCard(id, e) { if (e.target.type === "number") return; const chk = document.querySelector(`.m-chk[data-id="${id}"]`); if (e.target !== chk) chk.checked = !chk.checked; $("card_" + id).classList.toggle("checked", chk.checked); updatePickedSummary(); }
+    function updatePickedSummary() { let c = 0, ex = 0; document.querySelectorAll(".m-chk").forEach(chk => { const qty = Math.max(1, Number($("qty_" + chk.dataset.id)?.value || 1)); $("card_" + chk.dataset.id)?.classList.toggle("checked", chk.checked); if (chk.checked) { c++; ex += Number(chk.dataset.price || 0) * qty; } }); $("pickedCount").textContent = c; $("pickedExtra").textContent = ex.toLocaleString() + " ฿"; }
+    function clearMenuChecks() { document.querySelectorAll(".m-chk").forEach(c => c.checked = false); updatePickedSummary(); }
+
+    async function loadSessions() {
+      const { data, error } = await db.from("dining_session").select("session_id, status, booking_type, reserved_time, started_at, duration_min, grace_min, overtime_fee_per_min, overtime_fee, leftover_penalty, cancel_penalty, discount_amount, membership_fee_charged, net_total, hidden_from_customer, table_id, customer_id, dining_tables(table_no), customer(name), session_package(package_id, adult_qty, child_qty, buffet_package(name, price_adult, price_child, time_limit_min))").order("session_id", { ascending: false });
+      if (error) return toast(error.message, false);
+      cacheSessions = data || [];
+      $("stActive").textContent = cacheSessions.filter(s => s.status === "กำลังทาน" || s.status === "จองคิวแล้ว").length;
+      const cur = cacheSessions.find(x => x.session_id === mySessionId);
+      if (!cur || cur.hidden_from_customer || cur.status === "เช็กบิลแล้ว" || cur.status === "ยกเลิกแล้ว") {
+        const linked = verifiedMemberId
+          ? cacheSessions.find(x => x.customer_id === verifiedMemberId && !x.hidden_from_customer && (x.status === "กำลังทาน" || x.status === "จองคิวแล้ว"))
+          : null;
+        if (linked) {
+          mySessionId = linked.session_id;
+          localStorage.setItem("mySessionId_v15", mySessionId);
+        } else {
+          mySessionId = "";
+          localStorage.removeItem("mySessionId_v15");
+        }
+      }
+      syncSosTableLock(); renderMySession(); renderActiveContext(); renderAdminDashboard(); renderAdminOrderSummaryByTable(); renderAdminSessions();
+    }
+
+    async function hideSessionFromCustomerOnly(sessionId) {
+      const t = cacheSessions.find(s => s.session_id === sessionId); if (t) t.hidden_from_customer = true;
+      if (mySessionId === sessionId) { mySessionId = ""; localStorage.removeItem("mySessionId_v15"); }
+      try { await db.from("dining_session").update({ hidden_from_customer: true }).eq("session_id", sessionId); } catch (_) {}
+    }
+
+    function printBookingReceiptOnly(session) {
+      if (!session) return;
+      const sp = session.session_package?.[0], t = computeSessionTiming(session);
+      const tableNo = session.dining_tables?.table_no ?? session.table_id ?? "-";
+      const bookerName = session.customer?.name ?? "ทั่วไป";
+      const guestCount = Number(sp?.adult_qty || 0) + Number(sp?.child_qty || 0) || 1;
+      const packageName = sp?.buffet_package?.name ?? "-";
+      const timeRange = session.status === "กำลังทาน" ? `${t.startStr} – ${t.endStr}` : `ยังไม่เริ่ม (${t.durMin} นาที)`;
+      try { db.from("dining_session").update({ printed_at: new Date().toISOString() }).eq("session_id", session.session_id); } catch (_) {}
+      const w = window.open("", "_blank", "width=420,height=320");
+      if (!w) return alert("กรุณาอนุญาต Pop-up");
+      w.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><style>@page{margin:12mm;}body{font-family:"Prompt","Sarabun",sans-serif;font-size:16px;line-height:1.8;color:#000;}.receipt-box{white-space:pre-line;}</style></head><body><div class="receipt-box">โต๊ะ ${tableNo} (${session.status || "-"})
+ผู้จอง: ${bookerName}
+จำนวนท่าน : ${guestCount}
+แพ็กเกจ: ${packageName}
+เวลาเริ่ม – หมดเวลา: ${timeRange}</div><script>window.onload=()=>{window.print();window.onafterprint=()=>window.close();};<\/script></body></html>`);
+      w.document.close();
+    }
+    function printBookingReceiptById(sid) { const s = cacheSessions.find(x => x.session_id === sid); if (s) printBookingReceiptOnly(s); }
+
+    function renderMySession() {
+      const box = $("mySessionBox"), s = cacheSessions.find(x => x.session_id === mySessionId && !x.hidden_from_customer);
+      if (!s) {
+        const msg = verifiedMemberId
+          ? "บัญชีนี้ยังไม่มีโต๊ะที่เปิดอยู่ (หากเปิดโต๊ะบนอุปกรณ์ใด ข้อมูลจะเชื่อมโยงกันอัตโนมัติทุกเครื่องที่เข้าสู่ระบบ)"
+          : "ยังไม่มีโต๊ะที่เปิดอยู่ • เข้าสู่ระบบสมาชิกเพื่อเชื่อมโยงโต๊ะและข้อมูลข้ามอุปกรณ์ได้ทุกเครื่อง";
+        box.innerHTML = `<div class="muted" style="padding:36px 16px;">${msg}</div>`;
+        return;
+      }
+      const sp = s.session_package?.[0], t = computeSessionTiming(s);
+      box.innerHTML = `<div class="my-timer-card ${s.status === "กำลังทาน" ? t.state : ""}"><div style="display:flex;justify-content:space-between;"><strong>โต๊ะ ${s.dining_tables?.table_no ?? s.table_id} (${s.booking_type || "ทานเลย"})</strong>${badge(s.status)}</div><div class="my-timer-clock">${s.status === "กำลังทาน" ? fmtClock(t.remSec) : s.status}</div><div style="font-size:13px;color:var(--text-muted);line-height:1.6;">ผู้จอง: <strong>${s.customer?.name ?? "ทั่วไป"}</strong>${s.customer_id ? ` <span class="badge b-ok" style="margin-left:4px;">ลิ้งทุกอุปกรณ์ที่ล็อกอิน</span>` : ""}<br>แพ็กเกจ: <strong>${sp?.buffet_package?.name ?? "-"}</strong><br>เวลาเริ่ม – หมดเวลา: <strong>${s.status === "กำลังทาน" ? t.startStr + " – " + t.endStr : "ยังไม่เริ่ม"}</strong></div><div class="btn-row" style="margin-top:14px;"><button class="btn btn-primary btn-sm" onclick="openPage('customer-order')">ไปสั่งอาหาร</button><button class="btn btn-soft btn-sm" onclick="openSessionQrModal('${s.session_id}')">QR เข้าโต๊ะ</button><button class="btn btn-soft btn-sm" onclick="printBookingReceiptById('${s.session_id}')">พิมพ์ใบเสร็จจอง</button>${s.status === "จองคิวแล้ว" ? `<button class="btn btn-del btn-sm" onclick="cancelMyBooking('${s.session_id}','${s.table_id}')">ยกเลิกจอง (${timerPolicy.cancelFee}฿)</button>` : ""}</div></div>`;
+    }
+
+    function renderAdminDashboard() {
+      const diningList = cacheSessions.filter(s => s.status === "กำลังทาน");
+      $("adminTimerGrid").innerHTML = diningList.length ? diningList.map(s => { const t = computeSessionTiming(s); return `<div class="timer-card ${t.state}"><div class="timer-top"><span>โต๊ะ ${s.dining_tables?.table_no ?? s.table_id}</span><span>${s.customer?.name ?? "ทั่วไป"}</span></div><div class="timer-clock">${fmtClock(t.remSec)}</div><div class="timer-meta">เริ่ม ${t.startStr} • หมด ${t.endStr}</div></div>`; }).join("") : '<div class="muted" style="grid-column:1/-1;">ยังไม่มีโต๊ะที่กำลังจับเวลา</div>';
+    }
+
+    async function loadOrderSummaryFromDB() {
+      try {
+        const { data, error } = await db.from("v_session_order_summary").select("*");
+        if (!error && data) cacheSummaryRows = data;
+      } catch (_) {}
+    }
+    async function syncOrderSummaryFromDB(showMsg = false) {
+      await Promise.all([loadSessions(), loadOrders(), loadOrderSummaryFromDB()]);
+      renderAdminOrderSummaryByTable();
+      if (showMsg) toast("ซิงก์สรุปรวมอาหารจากฐานข้อมูลแล้ว ✓");
+    }
+
+    function renderAdminOrderSummaryByTable() {
+      const grid = $("adminOrderSummaryGrid"), sel = $("summarySessionFilter");
+      if (!grid || !sel) return;
+      const prev = sel.value || "all";
+      const activeSessions = cacheSessions.filter(s => s.status === "กำลังทาน" || s.status === "จองคิวแล้ว");
+      sel.innerHTML = '<option value="all">ทุกรอบที่เปิดอยู่</option>' + activeSessions.map(s => `<option value="${s.session_id}">รอบ ${s.session_id} — โต๊ะ ${s.dining_tables?.table_no ?? s.table_id}</option>`).join("");
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+
+      const sessionMap = new Map();
+      const targetSessions = prev === "all" ? activeSessions : cacheSessions.filter(s => s.session_id === prev);
+      targetSessions.forEach(s => sessionMap.set(s.session_id, { session_id: s.session_id, table_no: s.dining_tables?.table_no ?? s.table_id, status: s.status, menus: new Map(), totalQty: 0, totalExtra: 0 }));
+
+      const sourceRows = cacheSummaryRows.length ? cacheSummaryRows : cacheOrders.filter(o => o.status !== "ยกเลิก").map(o => {
+        const s = cacheSessions.find(x => x.session_id === o.session_id);
+        return { session_id: o.session_id, table_no: s?.dining_tables?.table_no ?? s?.table_id ?? "-", menu_name: o.menu_item?.name || "ไม่ทราบชื่อเมนู", extra_price: Number(o.menu_item?.extra_price || 0), total_qty: Number(o.qty || 1), total_extra_amount: Number(o.menu_item?.extra_price || 0) * Number(o.qty || 1) };
+      });
+
+      sourceRows.forEach(r => {
+        if (!sessionMap.has(r.session_id)) return;
+        const sm = sessionMap.get(r.session_id);
+        const qty = Number(r.total_qty || 0), extra = Number(r.total_extra_amount || 0);
+        sm.menus.set(r.menu_name, { name: r.menu_name, qty, extra });
+        sm.totalQty += qty; sm.totalExtra += extra;
+      });
+
+      const cards = [...sessionMap.values()].filter(sm => prev !== "all" || sm.totalQty > 0);
+      if (!cards.length) { grid.innerHTML = '<div class="muted" style="grid-column:1/-1;">ยังไม่มีรายการสั่งอาหารในรอบที่เปิดอยู่</div>'; return; }
+      grid.innerHTML = cards.map(sm => {
+        const rows = [...sm.menus.values()].sort((a, b) => b.qty - a.qty).map(m => `<li class="summary-menu-row"><span><strong>${m.name}</strong>${m.extra > 0 ? `<small style="color:#66788a;"> (+${m.extra.toLocaleString()} ฿)</small>` : ""}</span><span class="summary-qty-pill">${m.qty} จาน</span></li>`).join("");
+        return `<div class="summary-table-card"><div class="summary-card-head"><strong>โต๊ะ ${sm.table_no} <small style="color:#687f94;">(${sm.session_id})</small></strong><span>${badge(sm.status)}</span></div><ul class="summary-menu-list">${rows || '<li class="muted">ยังไม่มีรายการ</li>'}</ul><div style="display:flex;justify-content:space-between;font-size:12.5px;color:#52667a;padding-top:4px;"><span>รวม <strong>${sm.totalQty}</strong> จาน</span><span>บวกเพิ่ม <strong>${sm.totalExtra.toLocaleString()} ฿</strong></span></div></div>`;
+      }).join("");
+    }
+
+    function renderAdminSessions() {
+      $("adminSessionsBody").innerHTML = cacheSessions.map(s => {
+        const sp = s.session_package?.[0], t = computeSessionTiming(s);
+        const showTotal = Number(s.net_total || 0) > 0 ? Number(s.net_total) : (sp?.buffet_package ? sp.adult_qty * sp.buffet_package.price_adult + sp.child_qty * sp.buffet_package.price_child : 0);
+        return `<tr><td>${s.session_id}</td><td><strong>${s.dining_tables?.table_no ?? s.table_id}</strong></td><td>${s.customer?.name ?? "ทั่วไป"}</td><td>${s.status === "กำลังทาน" ? t.startStr + " - " + t.endStr : "-"}</td><td>${badge(s.status)}</td><td>${s.hidden_from_customer ? "ซ่อนแล้ว" : "แสดงอยู่"}</td><td><strong>${showTotal.toLocaleString()} ฿</strong></td><td class="btn-row">${s.status === "จองคิวแล้ว" ? `<button class="btn btn-ok btn-sm" onclick="checkInReservation('${s.session_id}','${s.table_id}')">เช็กอิน</button>` : ""}<button class="btn btn-soft btn-sm" onclick="printBookingReceiptById('${s.session_id}')">พิมพ์ใบเสร็จ</button><button class="btn btn-soft btn-sm" onclick="openBillModal('${s.session_id}')">เช็กบิล</button><button class="btn btn-del btn-sm" onclick="deleteSession('${s.session_id}','${s.table_id}')">ลบ</button></td></tr>`;
+      }).join("");
+    }
+
+    function renderActiveContext() {
+      const cur = cacheSessions.find(s => s.session_id === mySessionId && !s.hidden_from_customer);
+      if (!cur) {
+        $("activeBanner").innerHTML = verifiedMemberId
+          ? "<span>บัญชีนี้ยังไม่มีโต๊ะที่เปิดอยู่ (ข้อมูลจะซิงก์อัตโนมัติทุกอุปกรณ์ที่เข้าสู่ระบบ)</span>"
+          : "<span>ยังไม่ได้เปิดโต๊ะ • เข้าสู่ระบบสมาชิกเพื่อลิ้งข้อมูลทุกอุปกรณ์</span>";
+        return;
+      }
+      const sp = cur.session_package?.[0], t = computeSessionTiming(cur);
+      $("activeBanner").innerHTML = `<div>โต๊ะของฉัน: <strong>โต๊ะ ${cur.dining_tables?.table_no ?? cur.table_id}</strong> (รอบ ${cur.session_id})</div><div>แพ็กเกจ: <strong>${sp?.buffet_package?.name ?? "-"}</strong> • เหลือเวลา: <strong>${cur.status === "กำลังทาน" ? fmtClock(t.remSec) : cur.status}</strong></div>`;
+      $("orderListTitle").textContent = `รายการอาหารของ โต๊ะ ${cur.dining_tables?.table_no ?? cur.table_id} (รอบ ${cur.session_id})`;
+    }
+
+
+    const STRONG_PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+    const PHONE_REGEX = /^0\d{9}$/;
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    let verifiedMemberId = sessionStorage.getItem("verifiedMemberId_v15") || "";
+    let verifiedMemberToken = sessionStorage.getItem("verifiedMemberToken_v15") || "";
+    let pendingOtpState = { phone: "", code: "", expiresAt: 0 };
+    let memberRealtimeChannel = null;
+
+    function getDeviceId() {
+      let did = localStorage.getItem("pastel_device_id_v15");
+      if (!did) {
+        did = "DEV-" + Math.random().toString(36).slice(2, 10).toUpperCase();
+        localStorage.setItem("pastel_device_id_v15", did);
+      }
+      return did;
+    }
+
+    async function syncMemberAccountAcrossDevices(customerId, preferredSessionId = "") {
+      if (!customerId || !db) return;
+      const deviceId = getDeviceId();
+      try {
+        // 1. ค้นหารอบที่เปิดอยู่ล่าสุดของบัญชีนี้จากฐานข้อมูล (ข้ามอุปกรณ์)
+        const { data: activeRows } = await db
+          .from("dining_session")
+          .select("session_id, table_id, status, updated_at, started_at")
+          .eq("customer_id", customerId)
+          .in("status", ["กำลังทาน", "จองคิวแล้ว"])
+          .eq("hidden_from_customer", false)
+          .order("session_id", { ascending: false })
+          .limit(1);
+
+        let targetSessionId = preferredSessionId || (activeRows && activeRows[0]?.session_id) || "";
+
+        // 2. บันทึก/อัปเดตสถานะการเข้าสู่ระบบของบัญชีนี้ในตาราง member_active_session (ถ้ามี)
+        if (!verifiedMemberToken) {
+          verifiedMemberToken = "MS-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+          sessionStorage.setItem("verifiedMemberToken_v15", verifiedMemberToken);
+        }
+        try {
+          await db.from("member_active_session").upsert({
+            customer_id: customerId,
+            active_session_id: targetSessionId || null,
+            last_device_id: deviceId,
+            session_token: verifiedMemberToken,
+            updated_at: new Date().toISOString()
+          }, { onConflict: "customer_id" });
+        } catch (_) {}
+
+        // 3. ผูก mySessionId ของเครื่องนี้ให้ตรงกับบัญชีที่ล็อกอิน
+        if (targetSessionId) {
+          mySessionId = targetSessionId;
+          localStorage.setItem("mySessionId_v15", targetSessionId);
+        }
+
+        // 4. สมัคร Realtime เฉพาะบัญชีนี้ เพื่อซิงก์ข้ามอุปกรณ์ทันที
+        subscribeMemberAccountRealtime(customerId);
+        await Promise.all([loadSessions(), loadOrders(), loadSos(false)]);
+        renderMySession();
+        renderActiveContext();
+        renderCustomerSos();
+      } catch (_) {}
+    }
+
+    function subscribeMemberAccountRealtime(customerId) {
+      if (!db || !customerId) return;
+      try {
+        if (memberRealtimeChannel) {
+          db.removeChannel(memberRealtimeChannel);
+          memberRealtimeChannel = null;
+        }
+        memberRealtimeChannel = db.channel("member-sync-" + customerId)
+          .on("postgres_changes", { event: "*", schema: "public", table: "member_active_session", filter: `customer_id=eq.${customerId}` }, async (payload) => {
+            const row = payload.new || {};
+            if (row.active_session_id && row.active_session_id !== mySessionId) {
+              mySessionId = row.active_session_id;
+              localStorage.setItem("mySessionId_v15", mySessionId);
+              await Promise.all([loadSessions(), loadOrders(), loadSos(false)]);
+              toast("ซิงก์โต๊ะและข้อมูลบัญชีจากอุปกรณ์อื่นแล้ว ✓");
+            }
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: "dining_session", filter: `customer_id=eq.${customerId}` }, async () => {
+            await loadSessions();
+          })
+          .subscribe();
+      } catch (_) {}
+    }
+
+    function evaluatePasswordStrength(pw) {
+      const s = String(pw || "");
+      let score = 0;
+      if (s.length >= 8) score++;
+      if (/[a-z]/.test(s)) score++;
+      if (/[A-Z]/.test(s)) score++;
+      if (/\d/.test(s)) score++;
+      if (/[^A-Za-z0-9]/.test(s)) score++;
+      return { score, valid: STRONG_PASSWORD_REGEX.test(s) };
+    }
+
+    function renderPasswordStrength(inputId, meterId, hintId) {
+      const pw = $(inputId)?.value || "";
+      const { score, valid } = evaluatePasswordStrength(pw);
+      const bar = $(meterId), hint = $(hintId);
+      const pct = Math.min(100, (score / 5) * 100);
+      const colors = ["#dc5b5b", "#e07a38", "#e6b84c", "#4b9cd3", "#1f7a49"];
+      const labels = ["อ่อนมาก", "อ่อน", "ปานกลาง", "ดี", "แข็งแกร่งมาก"];
+      if (bar) {
+        bar.style.width = pw ? pct + "%" : "0%";
+        bar.style.background = colors[Math.max(0, score - 1)] || "#dc5b5b";
+      }
+      if (hint) {
+        hint.textContent = valid
+          ? `รหัสผ่านแข็งแกร่ง (${labels[score - 1]}) พร้อมใช้งาน`
+          : `ต้องมี ≥ 8 ตัวอักษร, พิมพ์ใหญ่, พิมพ์เล็ก, ตัวเลข และอักขระพิเศษ (${pw.length}/8+)`;
+        hint.style.color = valid ? "var(--ok-text)" : "var(--text-muted)";
+      }
+    }
+
+    async function hashPasswordSha256(password) {
+      const enc = new TextEncoder().encode(String(password));
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function updateMemberAuthUI() {
+      const cid = $("s_customer")?.value || "";
+      const badgeEl = $("memberAuthBadge");
+      const logoutBtn = $("btnLogoutMember");
+      const isVerified = Boolean(cid && verifiedMemberId === cid);
+      if (badgeEl) {
+        badgeEl.textContent = isVerified ? "เข้าสู่ระบบแล้ว ✓" : "ยังไม่ได้เข้าสู่ระบบ";
+        badgeEl.className = "auth-status-pill " + (isVerified ? "auth-ok" : "auth-warn");
+      }
+      if (logoutBtn) logoutBtn.style.display = isVerified ? "inline-flex" : "none";
+    }
+
+    function onExistingCustomerChange() {
+      updateMemberAuthUI();
+      renderPriceBreakdown();
+    }
+
+    function resolveCustomerByIdentifier(rawIdent) {
+      const ident = String(rawIdent || "").trim().toLowerCase();
+      if (!ident) return null;
+      const digitsOnly = ident.replace(/\D/g, "");
+      return cacheCustomers.find(c => {
+        const cid = String(c.customer_id || "").trim().toLowerCase();
+        const email = String(c.email || "").trim().toLowerCase();
+        const phone = String(c.phone || "").trim().toLowerCase();
+        const phoneDigits = phone.replace(/\D/g, "");
+        return cid === ident || (email && email === ident) || (phone && phone === ident) || (digitsOnly.length >= 9 && phoneDigits === digitsOnly);
+      }) || null;
+    }
+
+    async function loginExistingMember() {
+      const ident = ($("s_customer_identifier")?.value || "").trim();
+      const pw = $("login_password")?.value || "";
+      if (!ident) return toast("กรุณากรอกเบอร์โทร อีเมล หรือรหัสสมาชิกก่อน", false);
+      if (pw.length < 8) return toast("รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร", false);
+      if (!STRONG_PASSWORD_REGEX.test(pw)) return toast("รหัสผ่านต้องมีพิมพ์ใหญ่ พิมพ์เล็ก ตัวเลข และอักขระพิเศษ", false);
+
+      let member = resolveCustomerByIdentifier(ident);
+      if (!member && db) {
+        try {
+          const { data } = await db.from("customer").select("*").or(`phone.eq.${ident},email.eq.${ident},customer_id.eq.${ident}`).limit(1);
+          if (data && data.length) member = data[0];
+        } catch (_) {}
+      }
+      if (!member) return toast("ไม่พบข้อมูลสมาชิก หรือข้อมูลยืนยันตัวตนไม่ถูกต้อง", false);
+      const cid = member.customer_id;
+      $("s_customer").value = cid;
+
+      const pwHash = await hashPasswordSha256(pw);
+      let ok = false;
+      try {
+        const { data, error } = await db.rpc("fn_verify_member_login", { p_customer_id: cid, p_password_hash: pwHash });
+        if (!error && data === true) ok = true;
+      } catch (_) {}
+
+      if (!ok && member.password_hash) {
+        ok = (member.password_hash === pwHash);
+      }
+
+      if (!ok) {
+        return toast("รหัสผ่านไม่ถูกต้อง หรือบัญชีนี้ยังไม่ได้ตั้งรหัสผ่าน (กดลืมรหัสผ่านเพื่อตั้งใหม่ด้วย OTP)", false);
+      }
+
+      verifiedMemberId = cid;
+      sessionStorage.setItem("verifiedMemberId_v15", cid);
+      $("login_password").value = "";
+      updateMemberAuthUI();
+      await syncMemberAccountAcrossDevices(cid);
+      renderPriceBreakdown();
+      toast(`เข้าสู่ระบบสำเร็จและซิงก์ทุกอุปกรณ์แล้ว: ${member.name} ✓`);
+    }
+
+    function logoutExistingMember() {
+      verifiedMemberId = "";
+      verifiedMemberToken = "";
+      sessionStorage.removeItem("verifiedMemberId_v15");
+      sessionStorage.removeItem("verifiedMemberToken_v15");
+      if (memberRealtimeChannel && db) {
+        try { db.removeChannel(memberRealtimeChannel); } catch (_) {}
+        memberRealtimeChannel = null;
+      }
+      if ($("s_customer")) $("s_customer").value = "";
+      updateMemberAuthUI();
+      renderPriceBreakdown();
+      toast("ออกจากระบบสมาชิกแล้ว");
+    }
+
+    function openForgotPasswordModal() {
+      const rawIdent = ($("s_customer_identifier")?.value || "").trim();
+      const digits = rawIdent.replace(/\D/g, "");
+      $("fp_phone").value = PHONE_REGEX.test(digits) ? digits : "";
+      $("fp_otp_code").value = "";
+      $("fp_new_password").value = "";
+      $("fp_confirm_password").value = "";
+      $("fp_otp_preview").textContent = "";
+      renderPasswordStrength("fp_new_password", "fpPwMeter", "fpPwHint");
+      $("forgotPwModal").classList.add("open");
+    }
+    function closeForgotPasswordModal() { $("forgotPwModal").classList.remove("open"); }
+
+    async function sendResetOtp() {
+      const phone = ($("fp_phone")?.value || "").trim();
+      if (!PHONE_REGEX.test(phone)) return toast("กรุณากรอกเบอร์โทรศัพท์ 10 หลัก (ขึ้นต้นด้วย 0)", false);
+      const member = cacheCustomers.find(c => String(c.phone || "").trim() === phone);
+      if (!member) return toast("ไม่พบสมาชิกที่ผูกกับเบอร์โทรนี้", false);
+
+      const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+      const expiresAt = Date.now() + 5 * 60 * 1000;
+      pendingOtpState = { phone, code: otpCode, expiresAt };
+
+      try {
+        await db.rpc("fn_create_phone_otp", {
+          p_phone: phone,
+          p_otp_code: otpCode,
+          p_expires_at: new Date(expiresAt).toISOString()
+        });
+      } catch (_) {}
+
+      $("fp_otp_preview").textContent = `ส่งรหัส OTP 6 หลักไปยัง ${phone} แล้ว (โหมดจำลองหน้าเว็บ: ${otpCode} • หมดอายุใน 5 นาที)`;
+      toast("ส่งรหัส OTP 6 หลักแล้ว ✓");
+    }
+
+    async function confirmResetPasswordWithOtp() {
+      const phone = ($("fp_phone")?.value || "").trim();
+      const code = ($("fp_otp_code")?.value || "").trim();
+      const newPw = $("fp_new_password")?.value || "";
+      const confirmPw = $("fp_confirm_password")?.value || "";
+
+      if (!PHONE_REGEX.test(phone)) return toast("เบอร์โทรศัพท์ไม่ถูกต้อง", false);
+      if (!/^\d{6}$/.test(code)) return toast("กรุณากรอกรหัส OTP 6 หลัก", false);
+      if (!STRONG_PASSWORD_REGEX.test(newPw)) return toast("รหัสผ่านใหม่ต้องมี ≥ 8 ตัวอักษร และครบทุกประเภท", false);
+      if (newPw !== confirmPw) return toast("ยืนยันรหัสผ่านใหม่ไม่ตรงกัน", false);
+
+      let otpValid = (pendingOtpState.phone === phone && pendingOtpState.code === code && Date.now() <= pendingOtpState.expiresAt);
+      if (!otpValid) {
+        try {
+          const { data } = await db.rpc("fn_verify_phone_otp", { p_phone: phone, p_otp_code: code });
+          if (data === true) otpValid = true;
+        } catch (_) {}
+      }
+      if (!otpValid) return toast("รหัส OTP ไม่ถูกต้องหรือหมดอายุแล้ว", false);
+
+      const newHash = await hashPasswordSha256(newPw);
+      let updated = false;
+      try {
+        const { data, error } = await db.rpc("fn_reset_member_password_by_phone", { p_phone: phone, p_new_password_hash: newHash });
+        if (!error && data === true) updated = true;
+      } catch (_) {}
+
+      if (!updated) {
+        const { error } = await db.from("customer").update({ password_hash: newHash }).eq("phone", phone);
+        if (error) return toast("เปลี่ยนรหัสผ่านไม่สำเร็จ: " + error.message, false);
+      }
+
+      const member = cacheCustomers.find(c => String(c.phone || "").trim() === phone);
+      if (member) {
+        member.password_hash = newHash;
+        $("s_customer").value = member.customer_id;
+        if ($("s_customer_identifier")) $("s_customer_identifier").value = member.phone || member.email || member.customer_id;
+        verifiedMemberId = member.customer_id;
+        sessionStorage.setItem("verifiedMemberId_v15", member.customer_id);
+        updateMemberAuthUI();
+        await syncMemberAccountAcrossDevices(member.customer_id);
+        renderPriceBreakdown();
+      }
+      pendingOtpState = { phone: "", code: "", expiresAt: 0 };
+      closeForgotPasswordModal();
+      toast("เปลี่ยนรหัสผ่านและเข้าสู่ระบบเรียบร้อยแล้ว ✓");
+    }
+
+    let _savingSession = false;
+    async function saveSession() {
+      if (_savingSession) return; _savingSession = true; $("btnSaveSession").disabled = true;
+      try {
+        const isReserve = bookingMode === "จองคิวล่วงหน้า", rawReserved = $("s_reserved_time").value;
+        const bookErr = guardShopBookingTime(isReserve, rawReserved); if (bookErr) return toast(bookErr, false);
+        const tid = $("s_table").value, pid = $("s_pkg").value; if (!tid || !pid) return toast("เลือกโต๊ะและแพ็กเกจก่อน", false);
+        const { data: chkTbl } = await db.from("dining_tables").select("status, table_no").eq("table_id", tid).single();
+        if (!chkTbl || chkTbl.status !== "ว่าง") { toast("โต๊ะไม่ว่างแล้ว", false); await loadTables(); return; }
+        const p = cachePackages.find(x => x.package_id === pid);
+        const adultQty = Math.max(0, Number($("s_adult").value || 0)), childQty = Math.max(0, Number($("s_child").value || 0));
+        if (adultQty + childQty <= 0) return toast("ระบุจำนวนคนอย่างน้อย 1 คน", false);
+        const buffetSub = adultQty * Number(p.price_adult) + childQty * Number(p.price_child);
+        const custMode = document.querySelector('input[name="custMode"]:checked').value;
+        let customerId = null, fee = 0, disc = 0;
+        if (custMode === "existing") {
+          customerId = $("s_customer").value;
+          if (!customerId) return toast("กรุณาเลือกสมาชิกเดิม", false);
+          if (verifiedMemberId !== customerId) return toast("กรุณากรอกรหัสผ่านและเข้าสู่ระบบสมาชิกเดิมก่อนเปิดโต๊ะ", false);
+          const c = cacheCustomers.find(x => x.customer_id === customerId);
+          if (c) { const t = tierMap[c.member_level] || tierMap["ทั่วไป"]; if (t.discount_pct > 0 && Number(c.used_this_month || 0) < t.quota_per_month) { disc = Math.round(buffetSub * (t.discount_pct / 100)); await db.from("customer").update({ used_this_month: Number(c.used_this_month || 0) + 1 }).eq("customer_id", customerId); } }
+        } else if (custMode === "new") {
+          const newName = $("new_c_name").value.trim();
+          const newPhone = $("new_c_phone").value.trim();
+          const newEmail = ($("new_c_email")?.value || "").trim();
+          const newBirth = $("new_c_birthdate")?.value || "";
+          const newPw = $("new_c_password")?.value || "";
+          const newPwConfirm = $("new_c_password_confirm")?.value || "";
+          if (!newName) return toast("กรุณากรอกชื่อ-สกุลให้ครบ", false);
+          if (!PHONE_REGEX.test(newPhone)) return toast("กรุณากรอกเบอร์โทรศัพท์ 10 หลักให้ถูกต้อง", false);
+          if (!EMAIL_REGEX.test(newEmail)) return toast("กรุณากรอกอีเมลให้ถูกต้อง", false);
+          if (!newBirth) return toast("กรุณากรอกวันเกิดให้ครบ", false);
+          if (!STRONG_PASSWORD_REGEX.test(newPw)) return toast("รหัสผ่านต้องมี ≥ 8 ตัวอักษร, พิมพ์ใหญ่, พิมพ์เล็ก, ตัวเลข และอักขระพิเศษ", false);
+          if (newPw !== newPwConfirm) return toast("ยืนยันรหัสผ่านไม่ตรงกัน", false);
+
+          const lv = $("new_c_level").value;
+          fee = Number((tierMap[lv] || {}).fee_baht || 0);
+          customerId = nextCode("C", cacheCustomers, "customer_id");
+          const pwHash = await hashPasswordSha256(newPw);
+          const { error: cErr } = await db.from("customer").insert({
+            customer_id: customerId,
+            name: newName,
+            phone: newPhone,
+            email: newEmail,
+            birth_date: newBirth,
+            password_hash: pwHash,
+            member_level: lv,
+            used_this_month: 0
+          });
+          if (cErr) return toast("สมัครสมาชิกไม่สำเร็จ: " + cErr.message, false);
+          verifiedMemberId = customerId;
+          sessionStorage.setItem("verifiedMemberId_v15", customerId);
+          await loadCustomers();
+          $("s_customer").value = customerId;
+          if ($("s_customer_identifier")) $("s_customer_identifier").value = newPhone;
+          updateMemberAuthUI();
+        }
+        const { data: latest } = await db.from("dining_session").select("session_id");
+        const sid = nextCode("S", latest?.length ? latest : cacheSessions, "session_id");
+        const netTotal = Math.max(0, buffetSub + fee - disc), durMin = Number(p.time_limit_min || 90);
+        const { error } = await db.from("dining_session").insert({ session_id: sid, table_id: tid, customer_id: customerId, booking_type: bookingMode, reserved_time: isReserve && rawReserved ? new Date(rawReserved).toISOString() : null, started_at: isReserve ? null : new Date().toISOString(), duration_min: durMin, grace_min: timerPolicy.graceMin, overtime_fee_per_min: timerPolicy.otRate, status: isReserve ? "จองคิวแล้ว" : "กำลังทาน", hidden_from_customer: false, discount_amount: disc, membership_fee_charged: fee, net_total: netTotal });
+        if (error) return toast(error.message, false);
+        await db.from("session_package").insert({ session_id: sid, package_id: pid, adult_qty: adultQty, child_qty: childQty });
+        await db.from("dining_tables").update({ status: isReserve ? "จองแล้ว" : "ไม่ว่าง" }).eq("table_id", tid);
+        mySessionId = sid; localStorage.setItem("mySessionId_v15", sid);
+        if (customerId && verifiedMemberId === customerId) {
+          await syncMemberAccountAcrossDevices(customerId, sid);
+        }
+        await refreshAll();
+        const created = cacheSessions.find(x => x.session_id === sid); if (created) printBookingReceiptOnly(created);
+        toast("เปิดรอบใหม่สำเร็จ ✓");
+      } finally { _savingSession = false; $("btnSaveSession").disabled = false; }
+    }
+
+    async function cancelMyBooking(sid, tid) {
+      const fee = timerPolicy.cancelFee; if (!confirm(`ยกเลิกการจอง ${sid} (ค่าปรับ ${fee}฿)?`)) return;
+      const done = async () => { await db.from("dining_session").update({ status: "ยกเลิกแล้ว", cancel_penalty: fee, net_total: fee, hidden_from_customer: true }).eq("session_id", sid); await db.from("dining_tables").update({ status: "ว่าง" }).eq("table_id", tid); mySessionId = ""; localStorage.removeItem("mySessionId_v15"); await refreshAll(); };
+      if (fee > 0 && typeof openFreshPaymentQrModal === "function") await openFreshPaymentQrModal({ purpose: "CANCEL", sessionId: sid, amountBaht: fee, onConfirmPaid: done }); else await done();
+    }
+    async function checkInReservation(sid, tid) { await db.from("dining_session").update({ status: "กำลังทาน", started_at: new Date().toISOString() }).eq("session_id", sid); await db.from("dining_tables").update({ status: "ไม่ว่าง" }).eq("table_id", tid); await refreshAll(); }
+    async function deleteSession(sid, tid) { if (!confirm("ลบรอบ " + sid + "?")) return; await db.from("dining_session").delete().eq("session_id", sid); await db.from("dining_tables").update({ status: "ว่าง" }).eq("table_id", tid); if (mySessionId === sid) { mySessionId = ""; localStorage.removeItem("mySessionId_v15"); } await refreshAll(); }
+    async function runAutoCleanup(manual = false) {
+      const exp = cacheSessions.filter(s => s.status === "กำลังทาน" && computeSessionTiming(s).expired && !s.hidden_from_customer);
+      if (!exp.length) { if (manual) toast("ไม่มีรอบหมดเวลา"); return; }
+      for (const s of exp) { await hideSessionFromCustomerOnly(s.session_id); await db.from("dining_tables").update({ status: "ว่าง" }).eq("table_id", s.table_id); }
+      await refreshAll(); toast(`ซ่อน ${exp.length} รอบออกจากหน้าลูกค้าแล้ว ✓`);
+    }
+
+    async function loadOrders() {
+      const { data } = await db.from("order_item").select("order_item_id, session_id, qty, status, note, menu_item(name, extra_price), dining_session(dining_tables(table_no))").order("order_item_id", { ascending: false });
+      cacheOrders = data || [];
+      $("stPending").textContent = cacheOrders.filter(o => o.status === "รอเสิร์ฟ" || o.status === "กำลังทำ").length;
+      renderOrders(); renderAdminOrders(); await loadOrderSummaryFromDB(); renderAdminOrderSummaryByTable();
+    }
+    function renderOrders() {
+      const list = mySessionId ? cacheOrders.filter(o => o.session_id === mySessionId) : [];
+      $("ordersBody").innerHTML = list.length ? list.map(o => `<tr><td>${o.order_item_id}</td><td>โต๊ะ ${o.dining_session?.dining_tables?.table_no ?? "-"}</td><td>${o.menu_item?.name ?? "-"}</td><td>${o.qty}</td><td>${o.note || "-"}</td><td>${Number(o.menu_item?.extra_price || 0) * Number(o.qty) > 0 ? "+" + (Number(o.menu_item.extra_price) * Number(o.qty)).toLocaleString() + " ฿" : "ฟรี"}</td><td>${badge(o.status)}</td></tr>`).join("") : '<tr><td colspan="7" class="muted">ยังไม่มีรายการอาหารของรอบนี้</td></tr>';
+    }
+    function renderAdminOrders() {
+      const q = ($("adSearch")?.value || "").trim().toLowerCase(), st = $("adStatusFilter")?.value || "all";
+      const list = cacheOrders.filter(o => (!q || String(o.session_id).toLowerCase().includes(q) || String(o.dining_session?.dining_tables?.table_no ?? "").toLowerCase().includes(q) || String(o.menu_item?.name ?? "").toLowerCase().includes(q)) && (st === "all" || o.status === st));
+      if (!list.length) {
+        $("adminOrdersBody").innerHTML = '<tr><td colspan="9" class="muted">ไม่พบรายการออเดอร์ที่ตรงเงื่อนไข</td></tr>';
+        return;
+      }
+      $("adminOrdersBody").innerHTML = list.map(o => {
+        const isLockedUserStatus = (o.status === "รอเสิร์ฟ" || o.status === "กำลังทำ" || o.status === "ยกเลิก");
+        const statusControl = isLockedUserStatus
+          ? `<span title="สถานะนี้ขึ้นอัตโนมัติตามฝั่งลูกค้า (แอดมินแก้ได้เฉพาะสถานะเสิร์ฟแล้ว)">${badge(o.status)}</span>`
+          : `<select style="width:auto;min-width:125px;padding:4px 8px;font-size:12.5px;" onchange="updateOrderStatus('${o.order_item_id}', this.value)">
+               <option value="เสิร์ฟแล้ว" selected>เสิร์ฟแล้ว</option>
+               <option value="รอเสิร์ฟ">คืนเป็น รอเสิร์ฟ</option>
+             </select>`;
+        return `
+        <tr class="${o.status === "เสิร์ฟแล้ว" ? "row-done" : ""}">
+          <td><input type="checkbox" class="ad-chk" value="${o.order_item_id}"></td>
+          <td>${o.order_item_id}</td>
+          <td>${o.session_id}</td>
+          <td>โต๊ะ ${o.dining_session?.dining_tables?.table_no ?? "-"}</td>
+          <td>${o.menu_item?.name ?? "-"}</td>
+          <td>${o.qty}</td>
+          <td>${o.note || "-"}</td>
+          <td>${statusControl}</td>
+          <td class="btn-row">
+            ${o.status !== "เสิร์ฟแล้ว" && o.status !== "ยกเลิก" ? `<button class="btn btn-ok btn-sm" onclick="updateOrderStatus('${o.order_item_id}', 'เสิร์ฟแล้ว')">✓ เสิร์ฟแล้ว</button>` : ""}
+            <button class="btn btn-del btn-sm" onclick="delRow('order_item','order_item_id','${o.order_item_id}',loadOrders)">ลบ</button>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+    function toggleAllAdminChecks(ch) { $("chkAllAdmin").checked = ch; document.querySelectorAll(".ad-chk").forEach(c => c.checked = ch); }
+    const getCheckedAdminIds = () => [...document.querySelectorAll(".ad-chk:checked")].map(c => c.value);
+    const orderSyncChannel = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("pastel_order_status_v1") : null;
+    function broadcastOrderStatusUpdate(payload) {
+      try { orderSyncChannel?.postMessage(payload); } catch (_) {}
+      try { localStorage.setItem("pastel_order_status_ping", JSON.stringify({ ...payload, ts: Date.now() })); } catch (_) {}
+    }
+    if (orderSyncChannel) {
+      orderSyncChannel.onmessage = (ev) => {
+        if (ev?.data?.type === "ORDER_STATUS_UPDATED") {
+          const { id, status } = ev.data;
+          const row = cacheOrders.find(o => String(o.order_item_id) === String(id));
+          if (row) row.status = status;
+          renderOrders();
+          renderAdminOrders();
+          if ($("customerOrderSyncStatus")) {
+            $("customerOrderSyncStatus").textContent = `อัปเดตล่าสุด: ${id} → ${status}`;
+          }
+          loadOrders();
+        }
+      };
+    }
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === "pastel_order_status_ping" && ev.newValue) {
+        try {
+          const p = JSON.parse(ev.newValue);
+          if (p?.id && p?.status) {
+            const row = cacheOrders.find(o => String(o.order_item_id) === String(p.id));
+            if (row) row.status = p.status;
+            renderOrders();
+            renderAdminOrders();
+            loadOrders();
+          }
+        } catch (_) {}
+      }
+    });
+
+    async function updateOrderStatus(id, newStatus) {
+      if (newStatus === "กำลังทำ" || newStatus === "ยกเลิก") {
+        toast("สถานะ 'กำลังทำ' และ 'ยกเลิก' ไม่สามารถตั้งเองจากหน้าแอดมินได้", false);
+        await loadOrders();
+        return;
+      }
+      const cur = cacheOrders.find(o => String(o.order_item_id) === String(id));
+      if (newStatus === "รอเสิร์ฟ" && cur && cur.status !== "เสิร์ฟแล้ว") {
+        toast("สถานะ 'รอเสิร์ฟ' ขึ้นอัตโนมัติตามฝั่งลูกค้า", false);
+        await loadOrders();
+        return;
+      }
+      let updatedOk = false;
+      let finalStatus = newStatus;
+      const { data, error } = await db
+        .from("order_item")
+        .update({ status: newStatus })
+        .eq("order_item_id", id)
+        .select("order_item_id, status");
+
+      if (!error && data && data.length > 0) {
+        updatedOk = true;
+        finalStatus = data[0].status;
+      } else {
+        // ลองเรียก RPC สำรอง (กรณีติด RLS บนตาราง order_item)
+        try {
+          const { data: rpcData, error: rpcErr } = await db.rpc("fn_update_order_status", { p_order_item_id: id, p_status: newStatus });
+          if (!rpcErr && rpcData) {
+            updatedOk = true;
+            finalStatus = newStatus;
+          }
+        } catch (_) {}
+      }
+
+      if (!updatedOk) {
+        const reason = error ? error.message : "0 แถวถูกแก้ (ติด RLS Policy ของตาราง order_item บน Supabase)";
+        toast("แก้สถานะไม่สำเร็จ: " + reason, false);
+        await loadOrders();
+        return;
+      }
+
+      if (cur) cur.status = finalStatus;
+      broadcastOrderStatusUpdate({ type: "ORDER_STATUS_UPDATED", id, status: finalStatus, session_id: cur?.session_id || "" });
+      toast(`อัปเดตออเดอร์ ${id} เป็น "${finalStatus}" และแจ้งฝั่งลูกค้าแล้ว ✓`);
+      renderOrders();
+      renderAdminOrders();
+      await loadOrders();
+    }
+    async function markOneServed(id) { await updateOrderStatus(id, "เสิร์ฟแล้ว"); }
+    async function bulkServeOrders() {
+      const ids = getCheckedAdminIds();
+      if (!ids.length) return toast("กรุณาติ๊กเลือกรายการออเดอร์ก่อน", false);
+      const { data, error } = await db
+        .from("order_item")
+        .update({ status: "เสิร์ฟแล้ว" })
+        .in("order_item_id", ids)
+        .select("order_item_id, status");
+      if (error) return toast("อัปเดตสถานะไม่สำเร็จ: " + error.message, false);
+      if (!data || data.length === 0) {
+        return toast("อัปเดตไม่สำเร็จ (0 แถวถูกแก้ — ตรวจสอบ RLS Policy ของ order_item)", false);
+      }
+      data.forEach(d => {
+        const row = cacheOrders.find(o => String(o.order_item_id) === String(d.order_item_id));
+        if (row) row.status = d.status;
+        broadcastOrderStatusUpdate({ type: "ORDER_STATUS_UPDATED", id: d.order_item_id, status: d.status, session_id: row?.session_id || "" });
+      });
+      toast(`อัปเดตเป็นเสิร์ฟแล้ว ${data.length} รายการ และแจ้งฝั่งลูกค้าแล้ว ✓`);
+      renderOrders();
+      renderAdminOrders();
+      await loadOrders();
+    }
+    async function bulkDeleteOrders() {
+      const ids = getCheckedAdminIds();
+      if (!ids.length) return toast("กรุณาติ๊กเลือกรายการออเดอร์ก่อน", false);
+      if (!confirm(`ลบ ${ids.length} รายการที่ติ๊ก?`)) return;
+      const { error } = await db.from("order_item").delete().in("order_item_id", ids);
+      if (error) return toast("ลบไม่สำเร็จ: " + error.message, false);
+      toast(`ลบ ${ids.length} รายการแล้ว ✓`);
+      await loadOrders();
+    }
+
+    let _submittingOrder = false;
+    async function submitMultiOrders() {
+      if (_submittingOrder) return;
+      if (!mySessionId) return toast("กรุณาเปิดโต๊ะก่อน", false);
+      const err = guardShopOrderTime(); if (err) return toast(err, false);
+      const picked = [...document.querySelectorAll(".m-chk:checked")]; if (!picked.length) return toast("ติ๊กเลือกเมนู", false);
+      const note = ($("orderNoteInput")?.value || "").trim();
+      const items = picked.map(chk => ({
+        item_id: chk.dataset.id,
+        qty: Math.max(1, Number($("qty_" + chk.dataset.id).value || 1)),
+        note
+      }));
+
+      _submittingOrder = true;
+      if ($("btnSubmitOrder")) $("btnSubmitOrder").disabled = true;
+      try {
+        // เรียก RPC รับออเดอร์แบบ Atomic (กันรหัสซ้ำเมื่อหลายโต๊ะสั่งพร้อมกัน)
+        const { data, error } = await db.rpc("fn_place_order_batch", { p_session_id: mySessionId, p_items: items });
+        if (error) {
+          // Fallback กรณียังไม่ได้รัน SQL RPC บน Supabase
+          let nextNum = (cacheOrders.map(r => parseInt(String(r.order_item_id).replace(/\D/g, ""), 10)).filter(n => !isNaN(n)).reduce((a, b) => Math.max(a, b), 0)) + 1;
+          const rows = items.map(it => ({ order_item_id: "O" + String(nextNum++).padStart(3, "0"), session_id: mySessionId, item_id: it.item_id, qty: it.qty, status: "รอเสิร์ฟ" }));
+          const { error: insErr } = await db.from("order_item").insert(rows);
+          if (insErr) return toast("ส่งออเดอร์ไม่สำเร็จ: " + insErr.message, false);
+        }
+        clearMenuChecks();
+        if ($("orderNoteInput")) $("orderNoteInput").value = "";
+        await loadOrders();
+        toast(`ส่งออเดอร์แล้ว ${data?.count || items.length} รายการ ✓`);
+      } finally {
+        _submittingOrder = false;
+        if ($("btnSubmitOrder")) $("btnSubmitOrder").disabled = false;
+      }
+    }
+    async function delRow(t, col, val, cb) { if (!confirm("ลบ " + val + "?")) return; await db.from(t).delete().eq(col, val); cb(); }
+
+    async function submitSos() {
+      const cur = cacheSessions.find(s => s.session_id === mySessionId && !s.hidden_from_customer);
+      if (!cur) return toast("กรุณาเปิดโต๊ะก่อนส่ง SOS", false);
+      await db.from("sos_request").insert({ sos_id: nextCode("SOS", cacheSos, "sos_id"), session_id: cur.session_id, table_id: cur.table_id, issue_type: $("sos_issue").value, note: $("sos_note").value.trim(), status: "รอพนักงาน", hidden_from_customer: false });
+      $("sos_note").value = ""; toast("ส่ง SOS แล้ว ✓"); await loadSos(true);
+    }
+    async function loadSos(showMsg = false) {
+      const { data } = await db.from("sos_request").select("*, dining_tables(table_no)").order("created_at", { ascending: false });
+      cacheSos = data || [];
+      renderCustomerSos(); renderAdminSos();
+      if (showMsg) toast("รีเฟรชสถานะ SOS แล้ว ✓");
+    }
+    function renderCustomerSos() {
+      const openCount = cacheSos.filter(x => x.status === "รอพนักงาน").length;
+      $("stSos").textContent = openCount; $("sosBadgeCount").textContent = openCount ? `(${openCount})` : "";
+      const list = mySessionId ? cacheSos.filter(x => x.session_id === mySessionId && !x.hidden_from_customer && x.status !== "แก้ไขแล้ว") : [];
+      $("customerSosBody").innerHTML = list.length ? list.map(x => `<tr><td>${x.sos_id}</td><td><strong>${x.dining_tables?.table_no ?? x.table_id}</strong></td><td>${x.issue_type}</td><td>${x.note || "-"}</td><td>${new Date(x.created_at).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })}</td><td>${badge(x.status)}</td></tr>`).join("") : '<tr><td colspan="6" class="muted">ไม่มีคำขอ SOS ที่ค้างอยู่สำหรับรอบนี้</td></tr>';
+    }
+    function renderAdminSos() {
+      $("adminSosBody").innerHTML = cacheSos.map(x => `<tr><td>${x.sos_id}</td><td>${x.session_id || "-"}</td><td><strong>${x.dining_tables?.table_no ?? x.table_id}</strong></td><td>${x.issue_type}</td><td>${x.note || "-"}</td><td>${new Date(x.created_at).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })}</td><td>${badge(x.status)}</td><td>${x.hidden_from_customer ? "ซ่อนแล้ว" : "แสดง"}</td><td>${x.status === "รอพนักงาน" ? `<button class="btn btn-ok btn-sm" onclick="resolveSos('${x.sos_id}')">✓ แก้ไขแล้ว & ซ่อนจากลูกค้า</button>` : "-"}</td></tr>`).join("");
+    }
+    async function resolveSos(id) {
+      await db.from("sos_request").update({ status: "แก้ไขแล้ว", hidden_from_customer: true, resolved_at: new Date().toISOString() }).eq("sos_id", id);
+      toast("ปิดเคสและซ่อนจากหน้าลูกค้าแล้ว (ยังเก็บในฐานข้อมูล) ✓");
+      await loadSos(false);
+    }
+
+    function openBillModal(sid) {
+      const s = cacheSessions.find(x => x.session_id === sid); if (!s) return;
+      const sp = s.session_package?.[0], buffetSub = sp?.buffet_package ? sp.adult_qty * sp.buffet_package.price_adult + sp.child_qty * sp.buffet_package.price_child : 0;
+      const tableOrders = cacheOrders.filter(o => o.session_id === sid && o.status !== "ยกเลิก");
+      const extraSub = tableOrders.reduce((sum, o) => sum + Number(o.menu_item?.extra_price || 0) * Number(o.qty || 1), 0);
+      const t = computeSessionTiming(s), otFee = s.status === "เช็กบิลแล้ว" ? Number(s.overtime_fee || 0) : t.otFee;
+      $("billTitle").textContent = `เช็กบิล รอบ ${sid}`; $("checkoutControls").style.display = "block"; $("btnConfirmCheckout").style.display = s.status === "เช็กบิลแล้ว" ? "none" : "inline-block";
+      $("billLeftoverPenalty").value = Number(s.leftover_penalty || 0);
+      window._billBase = { buffetSub, extraSub, fee: Number(s.membership_fee_charged || 0), disc: Number(s.discount_amount || 0), otFee, cancelFee: Number(s.cancel_penalty || 0), overMin: t.overMin, s, sp, tableOrders, startStr: t.startStr, endStr: t.endStr };
+      recalcBillModal(); $("billModal").classList.add("open");
+    }
+    function recalcBillModal() {
+      const b = window._billBase; if (!b) return;
+      const leftover = Math.max(0, Number($("billLeftoverPenalty")?.value || 0));
+      const grandTotal = Math.max(0, b.buffetSub + b.extraSub + b.fee + b.otFee + b.cancelFee + leftover - b.disc);
+      $("billContent").innerHTML = `<div class="receipt-line"><span>แพ็กเกจ</span><strong>${b.sp?.buffet_package?.name ?? "-"}</strong></div><div class="receipt-line"><span>เวลา</span><strong>${b.s.status === "กำลังทาน" ? b.startStr + " – " + b.endStr : "-"}</strong></div><div class="receipt-line"><span>บุฟเฟ่ต์ + เมนูเพิ่ม</span><span>${(b.buffetSub + b.extraSub).toLocaleString()} ฿</span></div><div class="receipt-total"><span>ยอดสุทธิ</span><span>${grandTotal.toLocaleString()} ฿</span></div>`;
+      $("btnConfirmCheckout").onclick = () => confirmCheckout(b.s.session_id, b.s.table_id, b.otFee, leftover, grandTotal);
+    }
+    function closeBillModal() { $("billModal").classList.remove("open"); }
+    async function confirmCheckout(sid, tid, otFee, leftoverPenalty, grandTotal) {
+      await db.from("dining_session").update({ status: "เช็กบิลแล้ว", payment_method: $("billPayMethod").value, overtime_fee: otFee, leftover_penalty: leftoverPenalty, net_total: grandTotal, hidden_from_customer: true }).eq("session_id", sid);
+      await db.from("dining_tables").update({ status: "ว่าง" }).eq("table_id", tid);
+      if (mySessionId === sid) { mySessionId = ""; localStorage.removeItem("mySessionId_v15"); }
+      closeBillModal(); await refreshAll(); toast("เช็กบิลแล้ว ✓");
+    }
+
+    function exportOrdersCSV() {
+      const lines = ["order_item_id,session_id,table_no,menu_name,qty,note,status"].concat(cacheOrders.map(o => [o.order_item_id, o.session_id, o.dining_session?.dining_tables?.table_no ?? "", `"${o.menu_item?.name ?? ""}"`, o.qty, `"${(o.note || "").replace(/"/g, '""')}"`, o.status].join(",")));
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" })); a.download = "orders.csv"; a.click();
+    }
+
+    function subscribeRealtime() {
+      try {
+        db.channel("buffet-live-v15")
+          .on("postgres_changes", { event: "*", schema: "public", table: "order_item" }, () => loadOrders())
+          .on("postgres_changes", { event: "*", schema: "public", table: "session_order_summary" }, async () => { await loadOrderSummaryFromDB(); renderAdminOrderSummaryByTable(); })
+          .on("postgres_changes", { event: "*", schema: "public", table: "dining_session" }, () => loadSessions())
+          .on("postgres_changes", { event: "*", schema: "public", table: "dining_tables" }, () => loadTables())
+          .on("postgres_changes", { event: "*", schema: "public", table: "sos_request" }, () => loadSos(false))
+          .on("postgres_changes", { event: "*", schema: "public", table: "membership_tier" }, () => loadTiers())
+          .on("postgres_changes", { event: "*", schema: "public", table: "buffet_package" }, () => loadPackages())
+          .subscribe();
+      } catch (_) {}
+    }
+
+    setInterval(() => { if (cacheSessions.some(s => s.status === "กำลังทาน")) { renderMySession(); renderActiveContext(); if (adminUnlocked) renderAdminDashboard(); } }, 1000);
+    setInterval(() => { if (document.visibilityState === "visible" && db) loadOrders(); }, 5000);
+    setInterval(() => { if (cacheSessions.some(s => s.status === "กำลังทาน" && computeSessionTiming(s).expired && !s.hidden_from_customer)) runAutoCleanup(false); }, 60000);
+
+    // QR เข้าใช้งาน
+    let _currentQrUrl = "";
+    const buildEntryUrl = (p = {}) => { const u = new URL(window.location.href.split("#")[0].split("?")[0]); Object.entries(p).forEach(([k, v]) => { if (v) u.searchParams.set(k, v); }); return u.toString(); };
+    const drawQrInto = (el, text, size = 196) => { if (!el || typeof QRCode === "undefined") return; el.innerHTML = ""; new QRCode(el, { text, width: size, height: size, colorDark: "#223344", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M }); };
+    function openQrModal(title, desc, url) { _currentQrUrl = url; $("qrModalTitle").textContent = title; $("qrModalDesc").textContent = desc; $("qrModalUrl").textContent = url; drawQrInto($("qrModalCanvas"), url, 210); $("qrModal").classList.add("open"); }
+    function closeQrModal() { $("qrModal").classList.remove("open"); }
+    function openAppQrModal() { openQrModal("QR หน้าหลัก", "สแกนเพื่อเปิดหน้าจองโต๊ะ", buildEntryUrl({ page: "customer-book" })); }
+    function openTableQrModal(id, no) { openQrModal(`QR โต๊ะ ${no}`, "สแกนเพื่อเลือกโต๊ะ", buildEntryUrl({ page: "customer-book", table: id })); }
+    function openSessionQrModal(sid) { const s = cacheSessions.find(x => x.session_id === sid); openQrModal(`QR รอบ ${sid}`, "สแกนเพื่อสั่งอาหารของรอบนี้", buildEntryUrl({ page: "customer-order", session: sid, table: s?.table_id || "" })); }
+    function copyQrUrl() { navigator.clipboard?.writeText(_currentQrUrl).then(() => toast("คัดลอกแล้ว ✓")); }
+    function downloadQrPng() { const c = $("qrModalCanvas").querySelector("canvas"), img = $("qrModalCanvas").querySelector("img"), src = c ? c.toDataURL("image/png") : img?.src; if (src) { const a = document.createElement("a"); a.href = src; a.download = "qr.png"; a.click(); } }
+    function renderAllTableQrGrid() { $("adminTableQrGrid").innerHTML = cacheTables.map(t => `<div class="qr-table-card"><strong>โต๊ะ ${t.table_no}</strong><div id="qr_tbl_${t.table_id}" class="qr-canvas-holder"></div><button class="btn btn-soft btn-sm" onclick="openTableQrModal('${t.table_id}','${t.table_no}')">ขยาย</button></div>`).join(""); cacheTables.forEach(t => drawQrInto($("qr_tbl_" + t.table_id), buildEntryUrl({ page: "customer-book", table: t.table_id }), 128)); }
+
+    // GSB Fresh QR Payment
+    const GSB_ACCOUNT = { bank: "ธนาคารออมสิน", accountNo: "020422470490", accountName: "ร้านอาหารบุฟเฟ่ต์" };
+    function crc16Ccitt(str) { let crc = 0xFFFF; for (let i = 0; i < str.length; i++) { crc ^= str.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) { crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1); crc &= 0xFFFF; } } return crc.toString(16).toUpperCase().padStart(4, "0"); }
+    const tlv = (id, v) => id + String(String(v).length).padStart(2, "0") + String(v);
+    function buildFreshTransferQr(purpose, refCode, amountBaht) {
+      const txRef = `${purpose}-${refCode}-${Date.now().toString(36).toUpperCase()}`;
+      const body = tlv("00", "01") + tlv("01", "12") + tlv("29", tlv("00", "TH.GSB.TRANSFER") + tlv("01", GSB_ACCOUNT.accountNo) + tlv("02", txRef)) + tlv("52", "5814") + tlv("53", "764") + tlv("54", Number(amountBaht || 0).toFixed(2)) + tlv("58", "TH") + tlv("59", GSB_ACCOUNT.accountName.slice(0, 25)) + tlv("60", "SURAT THANI") + tlv("62", tlv("05", txRef)) + "6304";
+      return { txRef, amount: Number(amountBaht || 0), payload: body + crc16Ccitt(body) };
+    }
+    function ensureQrPaymentModal() {
+      if ($("gsbQrModal")) return;
+      const el = document.createElement("div"); el.id = "gsbQrModal"; el.style.cssText = "display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;align-items:center;justify-content:center;padding:16px;";
+      el.innerHTML = `<div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:22px;"><h3 id="gsbQrTitle" style="margin:0 0 10px;">QR โอนเงิน</h3><div style="background:#f0f7ff;border-radius:12px;padding:12px;font-size:13.5px;margin-bottom:12px;"><div><b>ธนาคาร:</b> ${GSB_ACCOUNT.bank} (${GSB_ACCOUNT.accountNo})</div><div><b>ยอดชำระ:</b> <span id="gsbQrAmount">0.00</span> บาท</div><div><b>Ref:</b> <span id="gsbQrRef">-</span></div></div><div id="gsbQrCanvasWrap" style="display:flex;justify-content:center;padding:12px;background:#fff;border:1px dashed #cbd5e1;border-radius:12px;margin-bottom:12px;"></div><div style="display:flex;gap:10px;"><button id="gsbQrConfirmBtn" style="flex:1;background:#0ea5e9;color:#fff;border:none;border-radius:10px;padding:11px;font-weight:600;cursor:pointer;">ยืนยันการโอนเงินแล้ว</button><button onclick="$('gsbQrModal').style.display='none'" style="background:#e2e8f0;border:none;border-radius:10px;padding:11px 14px;cursor:pointer;">ยกเลิก</button></div></div>`;
+      document.body.appendChild(el);
+    }
+    async function openFreshPaymentQrModal({ purpose, sessionId, amountBaht, onConfirmPaid }) {
+      ensureQrPaymentModal(); const qr = buildFreshTransferQr(purpose, sessionId, amountBaht);
+      try { await db.from("dining_session").update({ payment_qr_ref: qr.txRef, payment_qr_amount: qr.amount, payment_qr_purpose: purpose, payment_qr_generated_at: new Date().toISOString() }).eq("session_id", sessionId); } catch (_) {}
+      $("gsbQrTitle").textContent = purpose === "CANCEL" ? "QR ชำระค่าปรับยกเลิกจอง" : "QR เช็กบิล";
+      $("gsbQrAmount").textContent = qr.amount.toLocaleString("th-TH", { minimumFractionDigits: 2 }); $("gsbQrRef").textContent = qr.txRef;
+      drawQrInto($("gsbQrCanvasWrap"), qr.payload, 200);
+      $("gsbQrConfirmBtn").onclick = async () => { try { await db.from("dining_session").update({ payment_method: `โอนออมสิน QR (${qr.txRef})`, payment_verified_at: new Date().toISOString() }).eq("session_id", sessionId); } catch (_) {} if (onConfirmPaid) await onConfirmPaid(qr); $("gsbQrModal").style.display = "none"; };
+      $("gsbQrModal").style.display = "flex";
+    }
+
+    subscribeRealtime();
+    loadAll();
+  </script>
+</body>
+</html>
